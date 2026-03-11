@@ -1,0 +1,208 @@
+{
+  "query": "SELECT COLUMN_NAME, DATA_TYPE, COLUMN_DEFAULT, IS_NULLABLE \nFROM INFORMATION_SCHEMA.COLUMNS \nWHERE TABLE_NAME = 'products' \nORDER BY ORDINAL_POSITION;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2PycjwW7GD79x1J.8c9090fbfda7 --database 2xTEGQFh4ZKLnBVdqGiAks --execute SELECT COLUMN_NAME, DATA_TYPE, COLUMN_DEFAULT, IS_NULLABLE \nFROM INFORMATION_SCHEMA.COLUMNS \nWHERE TABLE_NAME = 'products' \nORDER BY ORDINAL_POSITION;",
+  "rows": [
+    {
+      "COLUMN_NAME": "id",
+      "DATA_TYPE": "int",
+      "COLUMN_DEFAULT": "NULL",
+      "IS_NULLABLE": "NO"
+    },
+    {
+      "COLUMN_NAME": "code",
+      "DATA_TYPE": "varchar",
+      "COLUMN_DEFAULT": "NULL",
+      "IS_NULLABLE": "NO"
+    },
+    {
+      "COLUMN_NAME": "sku",
+      "DATA_TYPE": "varchar",
+      "COLUMN_DEFAULT": "NULL",
+      "IS_NULLABLE": "NO"
+    },
+    {
+      "COLUMN_NAME": "item_type",
+      "DATA_TYPE": "enum",
+      "COLUMN_DEFAULT": "stock",
+      "IS_NULLABLE": "NO"
+    },
+    {
+      "COLUMN_NAME": "pricing_mode",
+      "DATA_TYPE": "enum",
+      "COLUMN_DEFAULT": "fixed",
+      "IS_NULLABLE": "YES"
+    },
+    {
+      "COLUMN_NAME": "base_unit_name",
+      "DATA_TYPE": "varchar",
+      "COLUMN_DEFAULT": "قطعة",
+      "IS_NULLABLE": "NO"
+    },
+    {
+      "COLUMN_NAME": "default_supplier_id",
+      "DATA_TYPE": "int",
+      "COLUMN_DEFAULT": "NULL",
+      "IS_NULLABLE": "YES"
+    },
+    {
+      "COLUMN_NAME": "barcode",
+      "DATA_TYPE": "varchar",
+      "COLUMN_DEFAULT": "NULL",
+      "IS_NULLABLE": "YES"
+    },
+    {
+      "COLUMN_NAME": "nameAr",
+      "DATA_TYPE": "varchar",
+      "COLUMN_DEFAULT": "NULL",
+      "IS_NULLABLE": "NO"
+    },
+    {
+      "COLUMN_NAME": "nameEn",
+      "DATA_TYPE": "varchar",
+      "COLUMN_DEFAULT": "NULL",
+      "IS_NULLABLE": "YES"
+    },
+    {
+      "COLUMN_NAME": "categoryId",
+      "DATA_TYPE": "int",
+      "COLUMN_DEFAULT": "NULL",
+      "IS_NULLABLE": "YES"
+    },
+    {
+      "COLUMN_NAME": "unitId",
+      "DATA_TYPE": "int",
+      "COLUMN_DEFAULT": "NULL",
+      "IS_NULLABLE": "YES"
+    },
+    {
+      "COLUMN_NAME": "costPrice",
+      "DATA_TYPE": "decimal",
+      "COLUMN_DEFAULT": "0",
+      "IS_NULLABLE": "NO"
+    },
+    {
+      "COLUMN_NAME": "retailPrice",
+      "DATA_TYPE": "decimal",
+      "COLUMN_DEFAULT": "0",
+      "IS_NULLABLE": "NO"
+    },
+    {
+      "COLUMN_NAME": "wholesalePrice",
+      "DATA_TYPE": "decimal",
+      "COLUMN_DEFAULT": "0",
+      "IS_NULLABLE": "YES"
+    },
+    {
+      "COLUMN_NAME": "minPrice",
+      "DATA_TYPE": "decimal",
+      "COLUMN_DEFAULT": "0",
+      "IS_NULLABLE": "YES"
+    },
+    {
+      "COLUMN_NAME": "taxRate",
+      "DATA_TYPE": "decimal",
+      "COLUMN_DEFAULT": "15.00",
+      "IS_NULLABLE": "YES"
+    },
+    {
+      "COLUMN_NAME": "minStock",
+      "DATA_TYPE": "decimal",
+      "COLUMN_DEFAULT": "0",
+      "IS_NULLABLE": "YES"
+    },
+    {
+      "COLUMN_NAME": "maxStock",
+      "DATA_TYPE": "decimal",
+      "COLUMN_DEFAULT": "NULL",
+      "IS_NULLABLE": "YES"
+    },
+    {
+      "COLUMN_NAME": "description",
+      "DATA_TYPE": "text",
+      "COLUMN_DEFAULT": "NULL",
+      "IS_NULLABLE": "YES"
+    },
+    {
+      "COLUMN_NAME": "isActive",
+      "DATA_TYPE": "tinyint",
+      "COLUMN_DEFAULT": "1",
+      "IS_NULLABLE": "NO"
+    },
+    {
+      "COLUMN_NAME": "trackInventory",
+      "DATA_TYPE": "tinyint",
+      "COLUMN_DEFAULT": "1",
+      "IS_NULLABLE": "NO"
+    },
+    {
+      "COLUMN_NAME": "createdAt",
+      "DATA_TYPE": "timestamp",
+      "COLUMN_DEFAULT": "CURRENT_TIMESTAMP",
+      "IS_NULLABLE": "NO"
+    },
+    {
+      "COLUMN_NAME": "updatedAt",
+      "DATA_TYPE": "timestamp",
+      "COLUMN_DEFAULT": "CURRENT_TIMESTAMP",
+      "IS_NULLABLE": "NO"
+    },
+    {
+      "COLUMN_NAME": "vat_type",
+      "DATA_TYPE": "enum",
+      "COLUMN_DEFAULT": "STANDARD_15",
+      "IS_NULLABLE": "NO"
+    },
+    {
+      "COLUMN_NAME": "allow_below_cost",
+      "DATA_TYPE": "tinyint",
+      "COLUMN_DEFAULT": "0",
+      "IS_NULLABLE": "NO"
+    },
+    {
+      "COLUMN_NAME": "max_discount_percent",
+      "DATA_TYPE": "decimal",
+      "COLUMN_DEFAULT": "100.00",
+      "IS_NULLABLE": "NO"
+    },
+    {
+      "COLUMN_NAME": "inventory_account_id",
+      "DATA_TYPE": "int",
+      "COLUMN_DEFAULT": "NULL",
+      "IS_NULLABLE": "YES"
+    },
+    {
+      "COLUMN_NAME": "cogs_account_id",
+      "DATA_TYPE": "int",
+      "COLUMN_DEFAULT": "NULL",
+      "IS_NULLABLE": "YES"
+    },
+    {
+      "COLUMN_NAME": "revenue_account_id",
+      "DATA_TYPE": "int",
+      "COLUMN_DEFAULT": "NULL",
+      "IS_NULLABLE": "YES"
+    },
+    {
+      "COLUMN_NAME": "allow_negative_stock_override",
+      "DATA_TYPE": "tinyint",
+      "COLUMN_DEFAULT": "NULL",
+      "IS_NULLABLE": "YES"
+    },
+    {
+      "COLUMN_NAME": "has_posted_transaction",
+      "DATA_TYPE": "tinyint",
+      "COLUMN_DEFAULT": "0",
+      "IS_NULLABLE": "NO"
+    },
+    {
+      "COLUMN_NAME": "last_purchase_price",
+      "DATA_TYPE": "decimal",
+      "COLUMN_DEFAULT": "NULL",
+      "IS_NULLABLE": "YES"
+    }
+  ],
+  "messages": [],
+  "stdout": "COLUMN_NAME\tDATA_TYPE\tCOLUMN_DEFAULT\tIS_NULLABLE\nid\tint\tNULL\tNO\ncode\tvarchar\tNULL\tNO\nsku\tvarchar\tNULL\tNO\nitem_type\tenum\tstock\tNO\npricing_mode\tenum\tfixed\tYES\nbase_unit_name\tvarchar\tقطعة\tNO\ndefault_supplier_id\tint\tNULL\tYES\nbarcode\tvarchar\tNULL\tYES\nnameAr\tvarchar\tNULL\tNO\nnameEn\tvarchar\tNULL\tYES\ncategoryId\tint\tNULL\tYES\nunitId\tint\tNULL\tYES\ncostPrice\tdecimal\t0\tNO\nretailPrice\tdecimal\t0\tNO\nwholesalePrice\tdecimal\t0\tYES\nminPrice\tdecimal\t0\tYES\ntaxRate\tdecimal\t15.00\tYES\nminStock\tdecimal\t0\tYES\nmaxStock\tdecimal\tNULL\tYES\ndescription\ttext\tNULL\tYES\nisActive\ttinyint\t1\tNO\ntrackInventory\ttinyint\t1\tNO\ncreatedAt\ttimestamp\tCURRENT_TIMESTAMP\tNO\nupdatedAt\ttimestamp\tCURRENT_TIMESTAMP\tNO\nvat_type\tenum\tSTANDARD_15\tNO\nallow_below_cost\ttinyint\t0\tNO\nmax_discount_percent\tdecimal\t100.00\tNO\ninventory_account_id\tint\tNULL\tYES\ncogs_account_id\tint\tNULL\tYES\nrevenue_account_id\tint\tNULL\tYES\nallow_negative_stock_override\ttinyint\tNULL\tYES\nhas_posted_transaction\ttinyint\t0\tNO\nlast_purchase_price\tdecimal\tNULL\tYES\n",
+  "stderr": "",
+  "execution_time_ms": 1652
+}

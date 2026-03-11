@@ -1,0 +1,73 @@
+{
+  "query": "\n-- إصلاح القيد غير المتوازن: totalDebit يجب أن يساوي totalCredit = 1396.74\nUPDATE journal_entries \nSET totalDebit = 1396.7400\nWHERE id = 480018 AND description = 'إغلاق وردية: SHF-VAL-7';\n\n-- إضافة سطر Cash Out المفقود (Dr مصاريف / Cr نقدية) بمبلغ 200\n-- نتحقق أولاً من السطور الموجودة\nSELECT id, accountId, debit, credit, description \nFROM journal_entry_lines \nWHERE entryId = 480018;\n",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2PycjwW7GD79x1J.8c9090fbfda7 --database 2xTEGQFh4ZKLnBVdqGiAks --execute \n-- إصلاح القيد غير المتوازن: totalDebit يجب أن يساوي totalCredit = 1396.74\nUPDATE journal_entries \nSET totalDebit = 1396.7400\nWHERE id = 480018 AND description = 'إغلاق وردية: SHF-VAL-7';\n\n-- إضافة سطر Cash Out المفقود (Dr مصاريف / Cr نقدية) بمبلغ 200\n-- نتحقق أولاً من السطور الموجودة\nSELECT id, accountId, debit, credit, description \nFROM journal_entry_lines \nWHERE entryId = 480018;\n",
+  "rows": [
+    {
+      "id": "480063",
+      "accountId": "3",
+      "debit": "1541.0000",
+      "credit": "0.0000",
+      "description": "نقدية محسوبة الوردية"
+    },
+    {
+      "id": "480064",
+      "accountId": "4",
+      "debit": "138.0000",
+      "credit": "0.0000",
+      "description": "مبيعات بطاقة"
+    },
+    {
+      "id": "480065",
+      "accountId": "23",
+      "debit": "502.7400",
+      "credit": "0.0000",
+      "description": "تكلفة البضاعة المباعة"
+    },
+    {
+      "id": "480066",
+      "accountId": "26",
+      "debit": "200.0000",
+      "credit": "0.0000",
+      "description": "مصاريف نقدية (Cash Out)"
+    },
+    {
+      "id": "480067",
+      "accountId": "26",
+      "debit": "15.0000",
+      "credit": "0.0000",
+      "description": "عجز نقدية وردية"
+    },
+    {
+      "id": "480068",
+      "accountId": "20",
+      "debit": "0.0000",
+      "credit": "810.0000",
+      "description": "إيرادات مبيعات"
+    },
+    {
+      "id": "480069",
+      "accountId": "14",
+      "debit": "0.0000",
+      "credit": "84.0000",
+      "description": "ضريبة مخرجات"
+    },
+    {
+      "id": "480070",
+      "accountId": "6",
+      "debit": "0.0000",
+      "credit": "502.7400",
+      "description": "خصم مخزون"
+    },
+    {
+      "id": "480071",
+      "accountId": "3",
+      "debit": "0.0000",
+      "credit": "1000.0000",
+      "description": "إعادة رصيد افتتاحي"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\taccountId\tdebit\tcredit\tdescription\n480063\t3\t1541.0000\t0.0000\tنقدية محسوبة الوردية\n480064\t4\t138.0000\t0.0000\tمبيعات بطاقة\n480065\t23\t502.7400\t0.0000\tتكلفة البضاعة المباعة\n480066\t26\t200.0000\t0.0000\tمصاريف نقدية (Cash Out)\n480067\t26\t15.0000\t0.0000\tعجز نقدية وردية\n480068\t20\t0.0000\t810.0000\tإيرادات مبيعات\n480069\t14\t0.0000\t84.0000\tضريبة مخرجات\n480070\t6\t0.0000\t502.7400\tخصم مخزون\n480071\t3\t0.0000\t1000.0000\tإعادة رصيد افتتاحي\n",
+  "stderr": "",
+  "execution_time_ms": 1814
+}

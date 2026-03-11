@@ -1,0 +1,8 @@
+{
+  "query": "SELECT id, code, nameAr, nameEn, accountType, parentId, isActive FROM accounts ORDER BY code LIMIT 80;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2PycjwW7GD79x1J.8c9090fbfda7 --database 2xTEGQFh4ZKLnBVdqGiAks --execute SELECT id, code, nameAr, nameEn, accountType, parentId, isActive FROM accounts ORDER BY code LIMIT 80;",
+  "returncode": 1,
+  "logs": [
+    "ERROR 1054 (42S22) at line 1: Unknown column 'accounttype' in 'field list'"
+  ]
+}

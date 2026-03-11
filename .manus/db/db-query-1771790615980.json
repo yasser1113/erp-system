@@ -1,0 +1,274 @@
+{
+  "query": "SHOW COLUMNS FROM products;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2PycjwW7GD79x1J.8c9090fbfda7 --database 2xTEGQFh4ZKLnBVdqGiAks --execute SHOW COLUMNS FROM products;",
+  "rows": [
+    {
+      "Field": "id",
+      "Type": "int",
+      "Null": "NO",
+      "Key": "PRI",
+      "Default": "NULL",
+      "Extra": "auto_increment"
+    },
+    {
+      "Field": "code",
+      "Type": "varchar(50)",
+      "Null": "NO",
+      "Key": "UNI",
+      "Default": "NULL",
+      "Extra": ""
+    },
+    {
+      "Field": "sku",
+      "Type": "varchar(100)",
+      "Null": "NO",
+      "Key": "UNI",
+      "Default": "NULL",
+      "Extra": ""
+    },
+    {
+      "Field": "item_type",
+      "Type": "enum('stock','service','bundle')",
+      "Null": "NO",
+      "Key": "",
+      "Default": "stock",
+      "Extra": ""
+    },
+    {
+      "Field": "pricing_mode",
+      "Type": "enum('fixed','manual')",
+      "Null": "YES",
+      "Key": "",
+      "Default": "fixed",
+      "Extra": ""
+    },
+    {
+      "Field": "base_unit_name",
+      "Type": "varchar(50)",
+      "Null": "NO",
+      "Key": "",
+      "Default": "قطعة",
+      "Extra": ""
+    },
+    {
+      "Field": "default_supplier_id",
+      "Type": "int",
+      "Null": "YES",
+      "Key": "",
+      "Default": "NULL",
+      "Extra": ""
+    },
+    {
+      "Field": "barcode",
+      "Type": "varchar(100)",
+      "Null": "YES",
+      "Key": "MUL",
+      "Default": "NULL",
+      "Extra": ""
+    },
+    {
+      "Field": "nameAr",
+      "Type": "varchar(300)",
+      "Null": "NO",
+      "Key": "",
+      "Default": "NULL",
+      "Extra": ""
+    },
+    {
+      "Field": "nameEn",
+      "Type": "varchar(300)",
+      "Null": "YES",
+      "Key": "",
+      "Default": "NULL",
+      "Extra": ""
+    },
+    {
+      "Field": "categoryId",
+      "Type": "int",
+      "Null": "YES",
+      "Key": "MUL",
+      "Default": "NULL",
+      "Extra": ""
+    },
+    {
+      "Field": "unitId",
+      "Type": "int",
+      "Null": "YES",
+      "Key": "",
+      "Default": "NULL",
+      "Extra": ""
+    },
+    {
+      "Field": "costPrice",
+      "Type": "decimal(15,4)",
+      "Null": "NO",
+      "Key": "",
+      "Default": "0",
+      "Extra": ""
+    },
+    {
+      "Field": "retailPrice",
+      "Type": "decimal(15,4)",
+      "Null": "NO",
+      "Key": "",
+      "Default": "0",
+      "Extra": ""
+    },
+    {
+      "Field": "wholesalePrice",
+      "Type": "decimal(15,4)",
+      "Null": "YES",
+      "Key": "",
+      "Default": "0",
+      "Extra": ""
+    },
+    {
+      "Field": "minPrice",
+      "Type": "decimal(15,4)",
+      "Null": "YES",
+      "Key": "",
+      "Default": "0",
+      "Extra": ""
+    },
+    {
+      "Field": "taxRate",
+      "Type": "decimal(5,2)",
+      "Null": "YES",
+      "Key": "",
+      "Default": "15.00",
+      "Extra": ""
+    },
+    {
+      "Field": "minStock",
+      "Type": "decimal(15,4)",
+      "Null": "YES",
+      "Key": "",
+      "Default": "0",
+      "Extra": ""
+    },
+    {
+      "Field": "maxStock",
+      "Type": "decimal(15,4)",
+      "Null": "YES",
+      "Key": "",
+      "Default": "NULL",
+      "Extra": ""
+    },
+    {
+      "Field": "description",
+      "Type": "text",
+      "Null": "YES",
+      "Key": "",
+      "Default": "NULL",
+      "Extra": ""
+    },
+    {
+      "Field": "isActive",
+      "Type": "tinyint(1)",
+      "Null": "NO",
+      "Key": "",
+      "Default": "1",
+      "Extra": ""
+    },
+    {
+      "Field": "trackInventory",
+      "Type": "tinyint(1)",
+      "Null": "NO",
+      "Key": "",
+      "Default": "1",
+      "Extra": ""
+    },
+    {
+      "Field": "createdAt",
+      "Type": "timestamp",
+      "Null": "NO",
+      "Key": "",
+      "Default": "CURRENT_TIMESTAMP",
+      "Extra": ""
+    },
+    {
+      "Field": "updatedAt",
+      "Type": "timestamp",
+      "Null": "NO",
+      "Key": "",
+      "Default": "CURRENT_TIMESTAMP",
+      "Extra": "DEFAULT_GENERATED on update CURRENT_TIMESTAMP"
+    },
+    {
+      "Field": "vat_type",
+      "Type": "enum('STANDARD_15','ZERO_RATED','EXEMPT','OUT_OF_SCOPE')",
+      "Null": "NO",
+      "Key": "MUL",
+      "Default": "STANDARD_15",
+      "Extra": ""
+    },
+    {
+      "Field": "allow_below_cost",
+      "Type": "tinyint(1)",
+      "Null": "NO",
+      "Key": "",
+      "Default": "0",
+      "Extra": ""
+    },
+    {
+      "Field": "max_discount_percent",
+      "Type": "decimal(5,2)",
+      "Null": "NO",
+      "Key": "",
+      "Default": "100.00",
+      "Extra": ""
+    },
+    {
+      "Field": "inventory_account_id",
+      "Type": "int",
+      "Null": "YES",
+      "Key": "",
+      "Default": "NULL",
+      "Extra": ""
+    },
+    {
+      "Field": "cogs_account_id",
+      "Type": "int",
+      "Null": "YES",
+      "Key": "",
+      "Default": "NULL",
+      "Extra": ""
+    },
+    {
+      "Field": "revenue_account_id",
+      "Type": "int",
+      "Null": "YES",
+      "Key": "",
+      "Default": "NULL",
+      "Extra": ""
+    },
+    {
+      "Field": "allow_negative_stock_override",
+      "Type": "tinyint(1)",
+      "Null": "YES",
+      "Key": "",
+      "Default": "NULL",
+      "Extra": ""
+    },
+    {
+      "Field": "has_posted_transaction",
+      "Type": "tinyint(1)",
+      "Null": "NO",
+      "Key": "MUL",
+      "Default": "0",
+      "Extra": ""
+    },
+    {
+      "Field": "last_purchase_price",
+      "Type": "decimal(15,4)",
+      "Null": "YES",
+      "Key": "",
+      "Default": "NULL",
+      "Extra": ""
+    }
+  ],
+  "messages": [],
+  "stdout": "Field\tType\tNull\tKey\tDefault\tExtra\nid\tint\tNO\tPRI\tNULL\tauto_increment\ncode\tvarchar(50)\tNO\tUNI\tNULL\t\nsku\tvarchar(100)\tNO\tUNI\tNULL\t\nitem_type\tenum('stock','service','bundle')\tNO\t\tstock\t\npricing_mode\tenum('fixed','manual')\tYES\t\tfixed\t\nbase_unit_name\tvarchar(50)\tNO\t\tقطعة\t\ndefault_supplier_id\tint\tYES\t\tNULL\t\nbarcode\tvarchar(100)\tYES\tMUL\tNULL\t\nnameAr\tvarchar(300)\tNO\t\tNULL\t\nnameEn\tvarchar(300)\tYES\t\tNULL\t\ncategoryId\tint\tYES\tMUL\tNULL\t\nunitId\tint\tYES\t\tNULL\t\ncostPrice\tdecimal(15,4)\tNO\t\t0\t\nretailPrice\tdecimal(15,4)\tNO\t\t0\t\nwholesalePrice\tdecimal(15,4)\tYES\t\t0\t\nminPrice\tdecimal(15,4)\tYES\t\t0\t\ntaxRate\tdecimal(5,2)\tYES\t\t15.00\t\nminStock\tdecimal(15,4)\tYES\t\t0\t\nmaxStock\tdecimal(15,4)\tYES\t\tNULL\t\ndescription\ttext\tYES\t\tNULL\t\nisActive\ttinyint(1)\tNO\t\t1\t\ntrackInventory\ttinyint(1)\tNO\t\t1\t\ncreatedAt\ttimestamp\tNO\t\tCURRENT_TIMESTAMP\t\nupdatedAt\ttimestamp\tNO\t\tCURRENT_TIMESTAMP\tDEFAULT_GENERATED on update CURRENT_TIMESTAMP\nvat_type\tenum('STANDARD_15','ZERO_RATED','EXEMPT','OUT_OF_SCOPE')\tNO\tMUL\tSTANDARD_15\t\nallow_below_cost\ttinyint(1)\tNO\t\t0\t\nmax_discount_percent\tdecimal(5,2)\tNO\t\t100.00\t\ninventory_account_id\tint\tYES\t\tNULL\t\ncogs_account_id\tint\tYES\t\tNULL\t\nrevenue_account_id\tint\tYES\t\tNULL\t\nallow_negative_stock_override\ttinyint(1)\tYES\t\tNULL\t\nhas_posted_transaction\ttinyint(1)\tNO\tMUL\t0\t\nlast_purchase_price\tdecimal(15,4)\tYES\t\tNULL\t\n",
+  "stderr": "",
+  "execution_time_ms": 1616
+}

@@ -1,0 +1,45 @@
+{
+  "query": "-- تحديد الحساب الحالي\nSELECT id, code, nameAr, type, subType FROM accounts WHERE nameAr LIKE '%مستحقة%' OR nameAr LIKE '%مخرجات%' OR code = '2102' OR code = '2104';\n\n-- تصحيح subType\nUPDATE accounts SET subType = 'vat_output' WHERE code = '2102';\n\n-- تأكيد التصحيح\nSELECT id, code, nameAr, type, subType FROM accounts WHERE code = '2102';",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2PycjwW7GD79x1J.8c9090fbfda7 --database 2xTEGQFh4ZKLnBVdqGiAks --execute -- تحديد الحساب الحالي\nSELECT id, code, nameAr, type, subType FROM accounts WHERE nameAr LIKE '%مستحقة%' OR nameAr LIKE '%مخرجات%' OR code = '2102' OR code = '2104';\n\n-- تصحيح subType\nUPDATE accounts SET subType = 'vat_output' WHERE code = '2102';\n\n-- تأكيد التصحيح\nSELECT id, code, nameAr, type, subType FROM accounts WHERE code = '2102';",
+  "rows": [
+    {
+      "id": "14",
+      "code": "2102",
+      "nameAr": "ضريبة القيمة المضافة المستحقة",
+      "type": "liability",
+      "subType": "NULL"
+    },
+    {
+      "id": "15",
+      "code": "2103",
+      "nameAr": "مصاريف مستحقة",
+      "type": "liability",
+      "subType": "NULL"
+    },
+    {
+      "id": "30002",
+      "code": "2104",
+      "nameAr": "ضريبة القيمة المضافة الصافية",
+      "type": "liability",
+      "subType": "NULL"
+    },
+    {
+      "id": "id",
+      "code": "code",
+      "nameAr": "nameAr",
+      "type": "type",
+      "subType": "subType"
+    },
+    {
+      "id": "14",
+      "code": "2102",
+      "nameAr": "ضريبة القيمة المضافة المستحقة",
+      "type": "liability",
+      "subType": "vat_output"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tcode\tnameAr\ttype\tsubType\n14\t2102\tضريبة القيمة المضافة المستحقة\tliability\tNULL\n15\t2103\tمصاريف مستحقة\tliability\tNULL\n30002\t2104\tضريبة القيمة المضافة الصافية\tliability\tNULL\nid\tcode\tnameAr\ttype\tsubType\n14\t2102\tضريبة القيمة المضافة المستحقة\tliability\tvat_output\n",
+  "stderr": "",
+  "execution_time_ms": 2261
+}

@@ -1,0 +1,55 @@
+{
+  "query": "SELECT * FROM system_settings LIMIT 5;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2PycjwW7GD79x1J.8c9090fbfda7 --database 2xTEGQFh4ZKLnBVdqGiAks --execute SELECT * FROM system_settings LIMIT 5;",
+  "rows": [
+    {
+      "id": "1",
+      "key": "company_name",
+      "value": "شركتي للتجارة",
+      "group": "company",
+      "label": "اسم الشركة",
+      "createdAt": "2026-02-21 02:51:58",
+      "updatedAt": "2026-02-21 02:51:58"
+    },
+    {
+      "id": "2",
+      "key": "company_name_en",
+      "value": "My Trading Company",
+      "group": "company",
+      "label": "Company Name (EN)",
+      "createdAt": "2026-02-21 02:51:58",
+      "updatedAt": "2026-02-21 02:51:58"
+    },
+    {
+      "id": "3",
+      "key": "company_address",
+      "value": "الرياض، المملكة العربية السعودية",
+      "group": "company",
+      "label": "عنوان الشركة",
+      "createdAt": "2026-02-21 02:51:58",
+      "updatedAt": "2026-02-21 02:51:58"
+    },
+    {
+      "id": "4",
+      "key": "company_phone",
+      "value": "0500000000",
+      "group": "company",
+      "label": "هاتف الشركة",
+      "createdAt": "2026-02-21 02:51:58",
+      "updatedAt": "2026-02-21 02:51:58"
+    },
+    {
+      "id": "5",
+      "key": "company_email",
+      "value": "info@company.com",
+      "group": "company",
+      "label": "البريد الإلكتروني",
+      "createdAt": "2026-02-21 02:51:58",
+      "updatedAt": "2026-02-21 02:51:58"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tkey\tvalue\tgroup\tlabel\tcreatedAt\tupdatedAt\n1\tcompany_name\tشركتي للتجارة\tcompany\tاسم الشركة\t2026-02-21 02:51:58\t2026-02-21 02:51:58\n2\tcompany_name_en\tMy Trading Company\tcompany\tCompany Name (EN)\t2026-02-21 02:51:58\t2026-02-21 02:51:58\n3\tcompany_address\tالرياض، المملكة العربية السعودية\tcompany\tعنوان الشركة\t2026-02-21 02:51:58\t2026-02-21 02:51:58\n4\tcompany_phone\t0500000000\tcompany\tهاتف الشركة\t2026-02-21 02:51:58\t2026-02-21 02:51:58\n5\tcompany_email\tinfo@company.com\tcompany\tالبريد الإلكتروني\t2026-02-21 02:51:58\t2026-02-21 02:51:58\n",
+  "stderr": "",
+  "execution_time_ms": 1553
+}

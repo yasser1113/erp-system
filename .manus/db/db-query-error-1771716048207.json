@@ -1,0 +1,8 @@
+{
+  "query": "ALTER TABLE sales_invoices ADD COLUMN invoice_category ENUM('B2B','B2C') DEFAULT 'B2C' AFTER type;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2PycjwW7GD79x1J.8c9090fbfda7 --database 2xTEGQFh4ZKLnBVdqGiAks --execute ALTER TABLE sales_invoices ADD COLUMN invoice_category ENUM('B2B','B2C') DEFAULT 'B2C' AFTER type;",
+  "returncode": 1,
+  "logs": [
+    "ERROR 1060 (42S21) at line 1: Duplicate column name 'invoice_category'"
+  ]
+}

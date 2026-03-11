@@ -1,0 +1,9 @@
+{
+  "query": "\nALTER TABLE sales_invoice_lines \n  ADD COLUMN unit_id INT NULL,\n  ADD COLUMN unit_name VARCHAR(100) NULL,\n  ADD COLUMN unit_conversion_ratio INT DEFAULT 1;\n",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2PycjwW7GD79x1J.8c9090fbfda7 --database 2xTEGQFh4ZKLnBVdqGiAks --execute \nALTER TABLE sales_invoice_lines \n  ADD COLUMN unit_id INT NULL,\n  ADD COLUMN unit_name VARCHAR(100) NULL,\n  ADD COLUMN unit_conversion_ratio INT DEFAULT 1;\n",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 2009
+}

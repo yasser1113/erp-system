@@ -1,0 +1,30 @@
+{
+  "query": "SELECT id, code, nameAr FROM accounts WHERE code IN ('4102', '5106', '1104', '5105');",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2PycjwW7GD79x1J.8c9090fbfda7 --database 2xTEGQFh4ZKLnBVdqGiAks --execute SELECT id, code, nameAr FROM accounts WHERE code IN ('4102', '5106', '1104', '5105');",
+  "rows": [
+    {
+      "id": "21",
+      "code": "4102",
+      "nameAr": "إيرادات أخرى"
+    },
+    {
+      "id": "60002",
+      "code": "5106",
+      "nameAr": "خسائر تقلص المخزون"
+    },
+    {
+      "id": "6",
+      "code": "1104",
+      "nameAr": "المخزون"
+    },
+    {
+      "id": "27",
+      "code": "5105",
+      "nameAr": "خسائر التالف والهالك"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tcode\tnameAr\n21\t4102\tإيرادات أخرى\n60002\t5106\tخسائر تقلص المخزون\n6\t1104\tالمخزون\n27\t5105\tخسائر التالف والهالك\n",
+  "stderr": "",
+  "execution_time_ms": 1598
+}

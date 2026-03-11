@@ -1,0 +1,9 @@
+{
+  "query": "ALTER TABLE users \n  ADD COLUMN IF NOT EXISTS isActive TINYINT(1) NOT NULL DEFAULT 1,\n  MODIFY COLUMN role ENUM('admin','accountant','sales','warehouse','user') NOT NULL DEFAULT 'user';",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2PycjwW7GD79x1J.8c9090fbfda7 --database 2xTEGQFh4ZKLnBVdqGiAks --execute ALTER TABLE users \n  ADD COLUMN IF NOT EXISTS isActive TINYINT(1) NOT NULL DEFAULT 1,\n  MODIFY COLUMN role ENUM('admin','accountant','sales','warehouse','user') NOT NULL DEFAULT 'user';",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 1599
+}

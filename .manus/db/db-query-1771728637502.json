@@ -1,0 +1,16 @@
+{
+  "query": "\n-- تحديث has_posted_transaction للأصناف التي لديها فواتير مرحّلة\nUPDATE products p\nSET has_posted_transaction = 1\nWHERE EXISTS (\n  SELECT 1 FROM sales_invoice_lines sil\n  JOIN sales_invoices si ON si.id = sil.invoiceId\n  WHERE sil.productId = p.id AND si.status = 'posted'\n)\nOR EXISTS (\n  SELECT 1 FROM purchase_invoice_lines pil\n  JOIN purchase_invoices pi ON pi.id = pil.invoiceId\n  WHERE pil.productId = p.id AND pi.status = 'posted'\n);\n\nSELECT 'Migration Complete' as status,\n  (SELECT COUNT(*) FROM products WHERE has_posted_transaction = 1) as items_with_posted_tx,\n  (SELECT COUNT(*) FROM product_units) as total_units,\n  (SELECT COUNT(*) FROM products) as total_products;\n",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2PycjwW7GD79x1J.8c9090fbfda7 --database 2xTEGQFh4ZKLnBVdqGiAks --execute \n-- تحديث has_posted_transaction للأصناف التي لديها فواتير مرحّلة\nUPDATE products p\nSET has_posted_transaction = 1\nWHERE EXISTS (\n  SELECT 1 FROM sales_invoice_lines sil\n  JOIN sales_invoices si ON si.id = sil.invoiceId\n  WHERE sil.productId = p.id AND si.status = 'posted'\n)\nOR EXISTS (\n  SELECT 1 FROM purchase_invoice_lines pil\n  JOIN purchase_invoices pi ON pi.id = pil.invoiceId\n  WHERE pil.productId = p.id AND pi.status = 'posted'\n);\n\nSELECT 'Migration Complete' as status,\n  (SELECT COUNT(*) FROM products WHERE has_posted_transaction = 1) as items_with_posted_tx,\n  (SELECT COUNT(*) FROM product_units) as total_units,\n  (SELECT COUNT(*) FROM products) as total_products;\n",
+  "rows": [
+    {
+      "status": "Migration Complete",
+      "items_with_posted_tx": "1213",
+      "total_units": "2016",
+      "total_products": "2016"
+    }
+  ],
+  "messages": [],
+  "stdout": "status\titems_with_posted_tx\ttotal_units\ttotal_products\nMigration Complete\t1213\t2016\t2016\n",
+  "stderr": "",
+  "execution_time_ms": 1818
+}

@@ -1,0 +1,64 @@
+{
+  "query": "SELECT id, code, nameAr, type FROM accounts WHERE code LIKE '4%' OR code LIKE '5%' ORDER BY code LIMIT 30;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2PycjwW7GD79x1J.8c9090fbfda7 --database 2xTEGQFh4ZKLnBVdqGiAks --execute SELECT id, code, nameAr, type FROM accounts WHERE code LIKE '4%' OR code LIKE '5%' ORDER BY code LIMIT 30;",
+  "rows": [
+    {
+      "id": "19",
+      "code": "4",
+      "nameAr": "الإيرادات",
+      "type": "revenue"
+    },
+    {
+      "id": "20",
+      "code": "4101",
+      "nameAr": "إيرادات المبيعات",
+      "type": "revenue"
+    },
+    {
+      "id": "21",
+      "code": "4102",
+      "nameAr": "إيرادات أخرى",
+      "type": "revenue"
+    },
+    {
+      "id": "22",
+      "code": "5",
+      "nameAr": "المصاريف",
+      "type": "expense"
+    },
+    {
+      "id": "23",
+      "code": "5101",
+      "nameAr": "تكلفة البضاعة المباعة",
+      "type": "expense"
+    },
+    {
+      "id": "24",
+      "code": "5102",
+      "nameAr": "مصاريف إدارية",
+      "type": "expense"
+    },
+    {
+      "id": "25",
+      "code": "5103",
+      "nameAr": "مصاريف مبيعات",
+      "type": "expense"
+    },
+    {
+      "id": "26",
+      "code": "5104",
+      "nameAr": "مصاريف أخرى",
+      "type": "expense"
+    },
+    {
+      "id": "27",
+      "code": "5105",
+      "nameAr": "خسائر التالف والهالك",
+      "type": "expense"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tcode\tnameAr\ttype\n19\t4\tالإيرادات\trevenue\n20\t4101\tإيرادات المبيعات\trevenue\n21\t4102\tإيرادات أخرى\trevenue\n22\t5\tالمصاريف\texpense\n23\t5101\tتكلفة البضاعة المباعة\texpense\n24\t5102\tمصاريف إدارية\texpense\n25\t5103\tمصاريف مبيعات\texpense\n26\t5104\tمصاريف أخرى\texpense\n27\t5105\tخسائر التالف والهالك\texpense\n",
+  "stderr": "",
+  "execution_time_ms": 1648
+}

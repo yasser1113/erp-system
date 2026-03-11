@@ -1,0 +1,114 @@
+{
+  "query": "SELECT COLUMN_NAME, COLUMN_TYPE \nFROM INFORMATION_SCHEMA.COLUMNS \nWHERE TABLE_NAME = 'customers' \nAND TABLE_SCHEMA = DATABASE()\nORDER BY ORDINAL_POSITION;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2PycjwW7GD79x1J.8c9090fbfda7 --database 2xTEGQFh4ZKLnBVdqGiAks --execute SELECT COLUMN_NAME, COLUMN_TYPE \nFROM INFORMATION_SCHEMA.COLUMNS \nWHERE TABLE_NAME = 'customers' \nAND TABLE_SCHEMA = DATABASE()\nORDER BY ORDINAL_POSITION;",
+  "rows": [
+    {
+      "COLUMN_NAME": "id",
+      "COLUMN_TYPE": "int"
+    },
+    {
+      "COLUMN_NAME": "code",
+      "COLUMN_TYPE": "varchar(20)"
+    },
+    {
+      "COLUMN_NAME": "nameAr",
+      "COLUMN_TYPE": "varchar(300)"
+    },
+    {
+      "COLUMN_NAME": "nameEn",
+      "COLUMN_TYPE": "varchar(300)"
+    },
+    {
+      "COLUMN_NAME": "phone",
+      "COLUMN_TYPE": "varchar(20)"
+    },
+    {
+      "COLUMN_NAME": "phone2",
+      "COLUMN_TYPE": "varchar(20)"
+    },
+    {
+      "COLUMN_NAME": "email",
+      "COLUMN_TYPE": "varchar(320)"
+    },
+    {
+      "COLUMN_NAME": "address",
+      "COLUMN_TYPE": "text"
+    },
+    {
+      "COLUMN_NAME": "taxNumber",
+      "COLUMN_TYPE": "varchar(50)"
+    },
+    {
+      "COLUMN_NAME": "creditLimit",
+      "COLUMN_TYPE": "decimal(15,4)"
+    },
+    {
+      "COLUMN_NAME": "paymentTerms",
+      "COLUMN_TYPE": "int"
+    },
+    {
+      "COLUMN_NAME": "balance",
+      "COLUMN_TYPE": "decimal(15,4)"
+    },
+    {
+      "COLUMN_NAME": "salesRepId",
+      "COLUMN_TYPE": "int"
+    },
+    {
+      "COLUMN_NAME": "priceListId",
+      "COLUMN_TYPE": "int"
+    },
+    {
+      "COLUMN_NAME": "isActive",
+      "COLUMN_TYPE": "tinyint(1)"
+    },
+    {
+      "COLUMN_NAME": "notes",
+      "COLUMN_TYPE": "text"
+    },
+    {
+      "COLUMN_NAME": "createdAt",
+      "COLUMN_TYPE": "timestamp"
+    },
+    {
+      "COLUMN_NAME": "updatedAt",
+      "COLUMN_TYPE": "timestamp"
+    },
+    {
+      "COLUMN_NAME": "paymentTermsDays",
+      "COLUMN_TYPE": "int"
+    },
+    {
+      "COLUMN_NAME": "blockCustomer",
+      "COLUMN_TYPE": "tinyint(1)"
+    },
+    {
+      "COLUMN_NAME": "allowCreditSales",
+      "COLUMN_TYPE": "tinyint(1)"
+    },
+    {
+      "COLUMN_NAME": "creditDays",
+      "COLUMN_TYPE": "int"
+    },
+    {
+      "COLUMN_NAME": "showLastPrice",
+      "COLUMN_TYPE": "tinyint(1)"
+    },
+    {
+      "COLUMN_NAME": "creditBalance",
+      "COLUMN_TYPE": "decimal(15,4)"
+    },
+    {
+      "COLUMN_NAME": "departmentId",
+      "COLUMN_TYPE": "int"
+    },
+    {
+      "COLUMN_NAME": "customer_type",
+      "COLUMN_TYPE": "enum('retail','wholesale')"
+    }
+  ],
+  "messages": [],
+  "stdout": "COLUMN_NAME\tCOLUMN_TYPE\nid\tint\ncode\tvarchar(20)\nnameAr\tvarchar(300)\nnameEn\tvarchar(300)\nphone\tvarchar(20)\nphone2\tvarchar(20)\nemail\tvarchar(320)\naddress\ttext\ntaxNumber\tvarchar(50)\ncreditLimit\tdecimal(15,4)\npaymentTerms\tint\nbalance\tdecimal(15,4)\nsalesRepId\tint\npriceListId\tint\nisActive\ttinyint(1)\nnotes\ttext\ncreatedAt\ttimestamp\nupdatedAt\ttimestamp\npaymentTermsDays\tint\nblockCustomer\ttinyint(1)\nallowCreditSales\ttinyint(1)\ncreditDays\tint\nshowLastPrice\ttinyint(1)\ncreditBalance\tdecimal(15,4)\ndepartmentId\tint\ncustomer_type\tenum('retail','wholesale')\n",
+  "stderr": "",
+  "execution_time_ms": 1600
+}

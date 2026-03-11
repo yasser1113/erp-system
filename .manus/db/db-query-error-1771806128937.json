@@ -1,0 +1,8 @@
+{
+  "query": "\nSELECT id, name_ar, is_default, is_active FROM warehouses ORDER BY id;\n",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2PycjwW7GD79x1J.8c9090fbfda7 --database 2xTEGQFh4ZKLnBVdqGiAks --execute \nSELECT id, name_ar, is_default, is_active FROM warehouses ORDER BY id;\n",
+  "returncode": 1,
+  "logs": [
+    "ERROR 1054 (42S22) at line 2: Unknown column 'name_ar' in 'field list'"
+  ]
+}

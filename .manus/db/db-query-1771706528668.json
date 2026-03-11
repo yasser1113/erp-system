@@ -1,0 +1,9 @@
+{
+  "query": "\n-- Delete orphan sales_invoice_lines (lines with no parent invoice)\nDELETE FROM sales_invoice_lines\nWHERE invoiceId NOT IN (SELECT id FROM sales_invoices);\n",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2PycjwW7GD79x1J.8c9090fbfda7 --database 2xTEGQFh4ZKLnBVdqGiAks --execute \n-- Delete orphan sales_invoice_lines (lines with no parent invoice)\nDELETE FROM sales_invoice_lines\nWHERE invoiceId NOT IN (SELECT id FROM sales_invoices);\n",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 1627
+}

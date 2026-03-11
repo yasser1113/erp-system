@@ -1,0 +1,67 @@
+{
+  "query": "\nSELECT TABLE_NAME FROM information_schema.TABLES \nWHERE TABLE_SCHEMA = DATABASE() \nAND TABLE_NAME IN ('products','customers','suppliers','accounts','warehouses','units',\n  'purchase_invoices','purchase_invoice_lines','sales_invoices','sales_invoice_lines',\n  'journal_entries','journal_entry_lines','inventory_balances','inventory_movements',\n  'pos_shifts','pos_terminals','pos_cash_movements','payments','payment_allocations',\n  'bundle_components')\nORDER BY TABLE_NAME;\n",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2PycjwW7GD79x1J.8c9090fbfda7 --database 2xTEGQFh4ZKLnBVdqGiAks --execute \nSELECT TABLE_NAME FROM information_schema.TABLES \nWHERE TABLE_SCHEMA = DATABASE() \nAND TABLE_NAME IN ('products','customers','suppliers','accounts','warehouses','units',\n  'purchase_invoices','purchase_invoice_lines','sales_invoices','sales_invoice_lines',\n  'journal_entries','journal_entry_lines','inventory_balances','inventory_movements',\n  'pos_shifts','pos_terminals','pos_cash_movements','payments','payment_allocations',\n  'bundle_components')\nORDER BY TABLE_NAME;\n",
+  "rows": [
+    {
+      "TABLE_NAME": "accounts"
+    },
+    {
+      "TABLE_NAME": "bundle_components"
+    },
+    {
+      "TABLE_NAME": "customers"
+    },
+    {
+      "TABLE_NAME": "inventory_movements"
+    },
+    {
+      "TABLE_NAME": "journal_entries"
+    },
+    {
+      "TABLE_NAME": "journal_entry_lines"
+    },
+    {
+      "TABLE_NAME": "payment_allocations"
+    },
+    {
+      "TABLE_NAME": "payments"
+    },
+    {
+      "TABLE_NAME": "pos_cash_movements"
+    },
+    {
+      "TABLE_NAME": "pos_shifts"
+    },
+    {
+      "TABLE_NAME": "pos_terminals"
+    },
+    {
+      "TABLE_NAME": "products"
+    },
+    {
+      "TABLE_NAME": "purchase_invoice_lines"
+    },
+    {
+      "TABLE_NAME": "purchase_invoices"
+    },
+    {
+      "TABLE_NAME": "sales_invoice_lines"
+    },
+    {
+      "TABLE_NAME": "sales_invoices"
+    },
+    {
+      "TABLE_NAME": "suppliers"
+    },
+    {
+      "TABLE_NAME": "units"
+    },
+    {
+      "TABLE_NAME": "warehouses"
+    }
+  ],
+  "messages": [],
+  "stdout": "TABLE_NAME\naccounts\nbundle_components\ncustomers\ninventory_movements\njournal_entries\njournal_entry_lines\npayment_allocations\npayments\npos_cash_movements\npos_shifts\npos_terminals\nproducts\npurchase_invoice_lines\npurchase_invoices\nsales_invoice_lines\nsales_invoices\nsuppliers\nunits\nwarehouses\n",
+  "stderr": "",
+  "execution_time_ms": 1636
+}

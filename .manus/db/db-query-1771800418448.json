@@ -1,0 +1,300 @@
+{
+  "query": "SELECT id, code, nameAr, nameEn, type, subType, isHeader, isSystem FROM accounts ORDER BY code;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2PycjwW7GD79x1J.8c9090fbfda7 --database 2xTEGQFh4ZKLnBVdqGiAks --execute SELECT id, code, nameAr, nameEn, type, subType, isHeader, isSystem FROM accounts ORDER BY code;",
+  "rows": [
+    {
+      "id": "1",
+      "code": "1",
+      "nameAr": "الأصول",
+      "nameEn": "Assets",
+      "type": "asset",
+      "subType": "NULL",
+      "isHeader": "1",
+      "isSystem": "1"
+    },
+    {
+      "id": "2",
+      "code": "11",
+      "nameAr": "الأصول المتداولة",
+      "nameEn": "Current Assets",
+      "type": "asset",
+      "subType": "NULL",
+      "isHeader": "1",
+      "isSystem": "1"
+    },
+    {
+      "id": "3",
+      "code": "1101",
+      "nameAr": "الصندوق",
+      "nameEn": "Cash",
+      "type": "asset",
+      "subType": "NULL",
+      "isHeader": "0",
+      "isSystem": "1"
+    },
+    {
+      "id": "4",
+      "code": "1102",
+      "nameAr": "البنك",
+      "nameEn": "Bank",
+      "type": "asset",
+      "subType": "NULL",
+      "isHeader": "0",
+      "isSystem": "1"
+    },
+    {
+      "id": "5",
+      "code": "1103",
+      "nameAr": "ذمم مدينة - عملاء",
+      "nameEn": "Accounts Receivable",
+      "type": "asset",
+      "subType": "NULL",
+      "isHeader": "0",
+      "isSystem": "1"
+    },
+    {
+      "id": "6",
+      "code": "1104",
+      "nameAr": "المخزون",
+      "nameEn": "Inventory",
+      "type": "asset",
+      "subType": "NULL",
+      "isHeader": "0",
+      "isSystem": "1"
+    },
+    {
+      "id": "7",
+      "code": "1105",
+      "nameAr": "مصاريف مدفوعة مقدماً",
+      "nameEn": "Prepaid Expenses",
+      "type": "asset",
+      "subType": "NULL",
+      "isHeader": "0",
+      "isSystem": "1"
+    },
+    {
+      "id": "8",
+      "code": "12",
+      "nameAr": "الأصول الثابتة",
+      "nameEn": "Fixed Assets",
+      "type": "asset",
+      "subType": "NULL",
+      "isHeader": "1",
+      "isSystem": "1"
+    },
+    {
+      "id": "9",
+      "code": "1201",
+      "nameAr": "الأثاث والمعدات",
+      "nameEn": "Furniture & Equipment",
+      "type": "asset",
+      "subType": "NULL",
+      "isHeader": "0",
+      "isSystem": "1"
+    },
+    {
+      "id": "10",
+      "code": "1202",
+      "nameAr": "السيارات",
+      "nameEn": "Vehicles",
+      "type": "asset",
+      "subType": "NULL",
+      "isHeader": "0",
+      "isSystem": "1"
+    },
+    {
+      "id": "11",
+      "code": "2",
+      "nameAr": "الخصوم",
+      "nameEn": "Liabilities",
+      "type": "liability",
+      "subType": "NULL",
+      "isHeader": "1",
+      "isSystem": "1"
+    },
+    {
+      "id": "12",
+      "code": "21",
+      "nameAr": "الخصوم المتداولة",
+      "nameEn": "Current Liabilities",
+      "type": "liability",
+      "subType": "NULL",
+      "isHeader": "1",
+      "isSystem": "1"
+    },
+    {
+      "id": "13",
+      "code": "2101",
+      "nameAr": "ذمم دائنة - موردين",
+      "nameEn": "Accounts Payable",
+      "type": "liability",
+      "subType": "NULL",
+      "isHeader": "0",
+      "isSystem": "1"
+    },
+    {
+      "id": "14",
+      "code": "2102",
+      "nameAr": "ضريبة القيمة المضافة المستحقة",
+      "nameEn": "VAT Payable",
+      "type": "liability",
+      "subType": "NULL",
+      "isHeader": "0",
+      "isSystem": "1"
+    },
+    {
+      "id": "15",
+      "code": "2103",
+      "nameAr": "مصاريف مستحقة",
+      "nameEn": "Accrued Expenses",
+      "type": "liability",
+      "subType": "NULL",
+      "isHeader": "0",
+      "isSystem": "1"
+    },
+    {
+      "id": "30002",
+      "code": "2104",
+      "nameAr": "ضريبة القيمة المضافة الصافية",
+      "nameEn": "VAT Net Payable",
+      "type": "liability",
+      "subType": "NULL",
+      "isHeader": "0",
+      "isSystem": "0"
+    },
+    {
+      "id": "16",
+      "code": "3",
+      "nameAr": "حقوق الملكية",
+      "nameEn": "Equity",
+      "type": "equity",
+      "subType": "NULL",
+      "isHeader": "1",
+      "isSystem": "1"
+    },
+    {
+      "id": "17",
+      "code": "3101",
+      "nameAr": "رأس المال",
+      "nameEn": "Capital",
+      "type": "equity",
+      "subType": "NULL",
+      "isHeader": "0",
+      "isSystem": "1"
+    },
+    {
+      "id": "18",
+      "code": "3102",
+      "nameAr": "الأرباح المحتجزة",
+      "nameEn": "Retained Earnings",
+      "type": "equity",
+      "subType": "NULL",
+      "isHeader": "0",
+      "isSystem": "1"
+    },
+    {
+      "id": "19",
+      "code": "4",
+      "nameAr": "الإيرادات",
+      "nameEn": "Revenue",
+      "type": "revenue",
+      "subType": "NULL",
+      "isHeader": "1",
+      "isSystem": "1"
+    },
+    {
+      "id": "20",
+      "code": "4101",
+      "nameAr": "إيرادات المبيعات",
+      "nameEn": "Sales Revenue",
+      "type": "revenue",
+      "subType": "NULL",
+      "isHeader": "0",
+      "isSystem": "1"
+    },
+    {
+      "id": "21",
+      "code": "4102",
+      "nameAr": "إيرادات أخرى",
+      "nameEn": "Other Revenue",
+      "type": "revenue",
+      "subType": "NULL",
+      "isHeader": "0",
+      "isSystem": "1"
+    },
+    {
+      "id": "22",
+      "code": "5",
+      "nameAr": "المصاريف",
+      "nameEn": "Expenses",
+      "type": "expense",
+      "subType": "NULL",
+      "isHeader": "1",
+      "isSystem": "1"
+    },
+    {
+      "id": "23",
+      "code": "5101",
+      "nameAr": "تكلفة البضاعة المباعة",
+      "nameEn": "Cost of Goods Sold",
+      "type": "expense",
+      "subType": "NULL",
+      "isHeader": "0",
+      "isSystem": "1"
+    },
+    {
+      "id": "24",
+      "code": "5102",
+      "nameAr": "مصاريف إدارية",
+      "nameEn": "Administrative Expenses",
+      "type": "expense",
+      "subType": "NULL",
+      "isHeader": "0",
+      "isSystem": "1"
+    },
+    {
+      "id": "25",
+      "code": "5103",
+      "nameAr": "مصاريف مبيعات",
+      "nameEn": "Sales Expenses",
+      "type": "expense",
+      "subType": "NULL",
+      "isHeader": "0",
+      "isSystem": "1"
+    },
+    {
+      "id": "26",
+      "code": "5104",
+      "nameAr": "مصاريف أخرى",
+      "nameEn": "Other Expenses",
+      "type": "expense",
+      "subType": "NULL",
+      "isHeader": "0",
+      "isSystem": "1"
+    },
+    {
+      "id": "27",
+      "code": "5105",
+      "nameAr": "خسائر التالف والهالك",
+      "nameEn": "Loss on Disposal",
+      "type": "expense",
+      "subType": "NULL",
+      "isHeader": "0",
+      "isSystem": "1"
+    },
+    {
+      "id": "60002",
+      "code": "5106",
+      "nameAr": "خسائر تقلص المخزون",
+      "nameEn": "Inventory Shrinkage Loss",
+      "type": "expense",
+      "subType": "NULL",
+      "isHeader": "0",
+      "isSystem": "0"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tcode\tnameAr\tnameEn\ttype\tsubType\tisHeader\tisSystem\n1\t1\tالأصول\tAssets\tasset\tNULL\t1\t1\n2\t11\tالأصول المتداولة\tCurrent Assets\tasset\tNULL\t1\t1\n3\t1101\tالصندوق\tCash\tasset\tNULL\t0\t1\n4\t1102\tالبنك\tBank\tasset\tNULL\t0\t1\n5\t1103\tذمم مدينة - عملاء\tAccounts Receivable\tasset\tNULL\t0\t1\n6\t1104\tالمخزون\tInventory\tasset\tNULL\t0\t1\n7\t1105\tمصاريف مدفوعة مقدماً\tPrepaid Expenses\tasset\tNULL\t0\t1\n8\t12\tالأصول الثابتة\tFixed Assets\tasset\tNULL\t1\t1\n9\t1201\tالأثاث والمعدات\tFurniture & Equipment\tasset\tNULL\t0\t1\n10\t1202\tالسيارات\tVehicles\tasset\tNULL\t0\t1\n11\t2\tالخصوم\tLiabilities\tliability\tNULL\t1\t1\n12\t21\tالخصوم المتداولة\tCurrent Liabilities\tliability\tNULL\t1\t1\n13\t2101\tذمم دائنة - موردين\tAccounts Payable\tliability\tNULL\t0\t1\n14\t2102\tضريبة القيمة المضافة المستحقة\tVAT Payable\tliability\tNULL\t0\t1\n15\t2103\tمصاريف مستحقة\tAccrued Expenses\tliability\tNULL\t0\t1\n30002\t2104\tضريبة القيمة المضافة الصافية\tVAT Net Payable\tliability\tNULL\t0\t0\n16\t3\tحقوق الملكية\tEquity\tequity\tNULL\t1\t1\n17\t3101\tرأس المال\tCapital\tequity\tNULL\t0\t1\n18\t3102\tالأرباح المحتجزة\tRetained Earnings\tequity\tNULL\t0\t1\n19\t4\tالإيرادات\tRevenue\trevenue\tNULL\t1\t1\n20\t4101\tإيرادات المبيعات\tSales Revenue\trevenue\tNULL\t0\t1\n21\t4102\tإيرادات أخرى\tOther Revenue\trevenue\tNULL\t0\t1\n22\t5\tالمصاريف\tExpenses\texpense\tNULL\t1\t1\n23\t5101\tتكلفة البضاعة المباعة\tCost of Goods Sold\texpense\tNULL\t0\t1\n24\t5102\tمصاريف إدارية\tAdministrative Expenses\texpense\tNULL\t0\t1\n25\t5103\tمصاريف مبيعات\tSales Expenses\texpense\tNULL\t0\t1\n26\t5104\tمصاريف أخرى\tOther Expenses\texpense\tNULL\t0\t1\n27\t5105\tخسائر التالف والهالك\tLoss on Disposal\texpense\tNULL\t0\t1\n60002\t5106\tخسائر تقلص المخزون\tInventory Shrinkage Loss\texpense\tNULL\t0\t0\n",
+  "stderr": "",
+  "execution_time_ms": 1584
+}

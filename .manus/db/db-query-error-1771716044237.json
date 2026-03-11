@@ -1,0 +1,8 @@
+{
+  "query": "\n-- Add invoiceType to sales_invoices (B2B = tax invoice, B2C = simplified)\nALTER TABLE sales_invoices \n  ADD COLUMN IF NOT EXISTS invoice_category ENUM('B2B','B2C') DEFAULT 'B2C' AFTER type;\n\n-- Add unitId and unitConversionRatio to sales_invoice_lines\nALTER TABLE sales_invoice_lines\n  ADD COLUMN IF NOT EXISTS unit_id INT NULL AFTER productId,\n  ADD COLUMN IF NOT EXISTS unit_name VARCHAR(100) NULL AFTER unit_id,\n  ADD COLUMN IF NOT EXISTS unit_conversion_ratio INT DEFAULT 1 AFTER unit_name;\n",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2PycjwW7GD79x1J.8c9090fbfda7 --database 2xTEGQFh4ZKLnBVdqGiAks --execute \n-- Add invoiceType to sales_invoices (B2B = tax invoice, B2C = simplified)\nALTER TABLE sales_invoices \n  ADD COLUMN IF NOT EXISTS invoice_category ENUM('B2B','B2C') DEFAULT 'B2C' AFTER type;\n\n-- Add unitId and unitConversionRatio to sales_invoice_lines\nALTER TABLE sales_invoice_lines\n  ADD COLUMN IF NOT EXISTS unit_id INT NULL AFTER productId,\n  ADD COLUMN IF NOT EXISTS unit_name VARCHAR(100) NULL AFTER unit_id,\n  ADD COLUMN IF NOT EXISTS unit_conversion_ratio INT DEFAULT 1 AFTER unit_name;\n",
+  "returncode": 1,
+  "logs": [
+    "ERROR 1054 (42S22) at line 7: Unknown column 'unit_id' in 'sales_invoice_lines'"
+  ]
+}

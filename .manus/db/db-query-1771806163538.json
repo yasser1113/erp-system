@@ -1,0 +1,115 @@
+{
+  "query": "\nSELECT id, code, nameAr, type, isActive \nFROM accounts \nWHERE nameAr LIKE '%ضريبة%' OR nameAr LIKE '%مخزون%' OR nameAr LIKE '%تكلفة%' \n   OR nameAr LIKE '%إيراد%' OR nameAr LIKE '%مبيعات%' OR nameAr LIKE '%تقريب%' \n   OR nameAr LIKE '%إتلاف%' OR nameAr LIKE '%شطب%'\nORDER BY code\nLIMIT 25;\n",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2PycjwW7GD79x1J.8c9090fbfda7 --database 2xTEGQFh4ZKLnBVdqGiAks --execute \nSELECT id, code, nameAr, type, isActive \nFROM accounts \nWHERE nameAr LIKE '%ضريبة%' OR nameAr LIKE '%مخزون%' OR nameAr LIKE '%تكلفة%' \n   OR nameAr LIKE '%إيراد%' OR nameAr LIKE '%مبيعات%' OR nameAr LIKE '%تقريب%' \n   OR nameAr LIKE '%إتلاف%' OR nameAr LIKE '%شطب%'\nORDER BY code\nLIMIT 25;\n",
+  "rows": [
+    {
+      "id": "6",
+      "code": "1104",
+      "nameAr": "المخزون",
+      "type": "asset",
+      "isActive": "1"
+    },
+    {
+      "id": "90007",
+      "code": "1106",
+      "nameAr": "ضريبة القيمة المضافة - مدخلات",
+      "type": "asset",
+      "isActive": "1"
+    },
+    {
+      "id": "14",
+      "code": "2102",
+      "nameAr": "ضريبة القيمة المضافة المستحقة",
+      "type": "liability",
+      "isActive": "1"
+    },
+    {
+      "id": "30002",
+      "code": "2104",
+      "nameAr": "ضريبة القيمة المضافة الصافية",
+      "type": "liability",
+      "isActive": "1"
+    },
+    {
+      "id": "19",
+      "code": "4",
+      "nameAr": "الإيرادات",
+      "type": "revenue",
+      "isActive": "1"
+    },
+    {
+      "id": "20",
+      "code": "4101",
+      "nameAr": "إيرادات المبيعات",
+      "type": "revenue",
+      "isActive": "1"
+    },
+    {
+      "id": "90001",
+      "code": "4101-R",
+      "nameAr": "إيرادات المبيعات - تجزئة",
+      "type": "revenue",
+      "isActive": "1"
+    },
+    {
+      "id": "90002",
+      "code": "4101-W",
+      "nameAr": "إيرادات المبيعات - جملة",
+      "type": "revenue",
+      "isActive": "1"
+    },
+    {
+      "id": "21",
+      "code": "4102",
+      "nameAr": "إيرادات الخدمات",
+      "type": "revenue",
+      "isActive": "1"
+    },
+    {
+      "id": "90004",
+      "code": "4201",
+      "nameAr": "إيرادات أخرى",
+      "type": "revenue",
+      "isActive": "1"
+    },
+    {
+      "id": "90006",
+      "code": "4203",
+      "nameAr": "إيرادات متنوعة",
+      "type": "revenue",
+      "isActive": "1"
+    },
+    {
+      "id": "23",
+      "code": "5101",
+      "nameAr": "تكلفة البضاعة المباعة",
+      "type": "expense",
+      "isActive": "1"
+    },
+    {
+      "id": "25",
+      "code": "5103",
+      "nameAr": "مصاريف مبيعات",
+      "type": "expense",
+      "isActive": "1"
+    },
+    {
+      "id": "60002",
+      "code": "5106",
+      "nameAr": "خسائر تقلص المخزون",
+      "type": "expense",
+      "isActive": "1"
+    },
+    {
+      "id": "90010",
+      "code": "5108",
+      "nameAr": "فروق التقريب",
+      "type": "expense",
+      "isActive": "1"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tcode\tnameAr\ttype\tisActive\n6\t1104\tالمخزون\tasset\t1\n90007\t1106\tضريبة القيمة المضافة - مدخلات\tasset\t1\n14\t2102\tضريبة القيمة المضافة المستحقة\tliability\t1\n30002\t2104\tضريبة القيمة المضافة الصافية\tliability\t1\n19\t4\tالإيرادات\trevenue\t1\n20\t4101\tإيرادات المبيعات\trevenue\t1\n90001\t4101-R\tإيرادات المبيعات - تجزئة\trevenue\t1\n90002\t4101-W\tإيرادات المبيعات - جملة\trevenue\t1\n21\t4102\tإيرادات الخدمات\trevenue\t1\n90004\t4201\tإيرادات أخرى\trevenue\t1\n90006\t4203\tإيرادات متنوعة\trevenue\t1\n23\t5101\tتكلفة البضاعة المباعة\texpense\t1\n25\t5103\tمصاريف مبيعات\texpense\t1\n60002\t5106\tخسائر تقلص المخزون\texpense\t1\n90010\t5108\tفروق التقريب\texpense\t1\n",
+  "stderr": "",
+  "execution_time_ms": 1572
+}

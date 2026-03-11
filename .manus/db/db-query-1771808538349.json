@@ -1,0 +1,14 @@
+{
+  "query": "\n-- جلب أول مستودع\nSELECT id, nameAr FROM warehouses WHERE isActive = 1 LIMIT 1;\n",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2PycjwW7GD79x1J.8c9090fbfda7 --database 2xTEGQFh4ZKLnBVdqGiAks --execute \n-- جلب أول مستودع\nSELECT id, nameAr FROM warehouses WHERE isActive = 1 LIMIT 1;\n",
+  "rows": [
+    {
+      "id": "1",
+      "nameAr": "المستودع الرئيسي"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tnameAr\n1\tالمستودع الرئيسي\n",
+  "stderr": "",
+  "execution_time_ms": 1699
+}

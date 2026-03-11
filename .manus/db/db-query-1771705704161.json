@@ -1,0 +1,55 @@
+{
+  "query": "SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'accounts' ORDER BY ORDINAL_POSITION;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2PycjwW7GD79x1J.8c9090fbfda7 --database 2xTEGQFh4ZKLnBVdqGiAks --execute SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'accounts' ORDER BY ORDINAL_POSITION;",
+  "rows": [
+    {
+      "COLUMN_NAME": "id"
+    },
+    {
+      "COLUMN_NAME": "code"
+    },
+    {
+      "COLUMN_NAME": "nameAr"
+    },
+    {
+      "COLUMN_NAME": "nameEn"
+    },
+    {
+      "COLUMN_NAME": "type"
+    },
+    {
+      "COLUMN_NAME": "subType"
+    },
+    {
+      "COLUMN_NAME": "parentId"
+    },
+    {
+      "COLUMN_NAME": "level"
+    },
+    {
+      "COLUMN_NAME": "isHeader"
+    },
+    {
+      "COLUMN_NAME": "balance"
+    },
+    {
+      "COLUMN_NAME": "normalBalance"
+    },
+    {
+      "COLUMN_NAME": "isActive"
+    },
+    {
+      "COLUMN_NAME": "isSystem"
+    },
+    {
+      "COLUMN_NAME": "notes"
+    },
+    {
+      "COLUMN_NAME": "createdAt"
+    }
+  ],
+  "messages": [],
+  "stdout": "COLUMN_NAME\nid\ncode\nnameAr\nnameEn\ntype\nsubType\nparentId\nlevel\nisHeader\nbalance\nnormalBalance\nisActive\nisSystem\nnotes\ncreatedAt\n",
+  "stderr": "",
+  "execution_time_ms": 1519
+}

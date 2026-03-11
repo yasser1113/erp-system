@@ -1,0 +1,302 @@
+{
+  "query": "\nSELECT TABLE_NAME, COLUMN_NAME FROM information_schema.COLUMNS \nWHERE TABLE_SCHEMA=DATABASE() \nAND TABLE_NAME IN ('payments','payment_allocations','bundle_components','purchase_invoice_lines','inventory_movements')\nORDER BY TABLE_NAME, ORDINAL_POSITION;\n",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2PycjwW7GD79x1J.8c9090fbfda7 --database 2xTEGQFh4ZKLnBVdqGiAks --execute \nSELECT TABLE_NAME, COLUMN_NAME FROM information_schema.COLUMNS \nWHERE TABLE_SCHEMA=DATABASE() \nAND TABLE_NAME IN ('payments','payment_allocations','bundle_components','purchase_invoice_lines','inventory_movements')\nORDER BY TABLE_NAME, ORDINAL_POSITION;\n",
+  "rows": [
+    {
+      "TABLE_NAME": "bundle_components",
+      "COLUMN_NAME": "id"
+    },
+    {
+      "TABLE_NAME": "bundle_components",
+      "COLUMN_NAME": "bundle_item_id"
+    },
+    {
+      "TABLE_NAME": "bundle_components",
+      "COLUMN_NAME": "component_item_id"
+    },
+    {
+      "TABLE_NAME": "bundle_components",
+      "COLUMN_NAME": "qty_in_base_unit"
+    },
+    {
+      "TABLE_NAME": "bundle_components",
+      "COLUMN_NAME": "sort_order"
+    },
+    {
+      "TABLE_NAME": "bundle_components",
+      "COLUMN_NAME": "created_at"
+    },
+    {
+      "TABLE_NAME": "bundle_components",
+      "COLUMN_NAME": "updated_at"
+    },
+    {
+      "TABLE_NAME": "inventory_movements",
+      "COLUMN_NAME": "id"
+    },
+    {
+      "TABLE_NAME": "inventory_movements",
+      "COLUMN_NAME": "branchId"
+    },
+    {
+      "TABLE_NAME": "inventory_movements",
+      "COLUMN_NAME": "productId"
+    },
+    {
+      "TABLE_NAME": "inventory_movements",
+      "COLUMN_NAME": "warehouseId"
+    },
+    {
+      "TABLE_NAME": "inventory_movements",
+      "COLUMN_NAME": "type"
+    },
+    {
+      "TABLE_NAME": "inventory_movements",
+      "COLUMN_NAME": "quantity"
+    },
+    {
+      "TABLE_NAME": "inventory_movements",
+      "COLUMN_NAME": "unitCost"
+    },
+    {
+      "TABLE_NAME": "inventory_movements",
+      "COLUMN_NAME": "totalCost"
+    },
+    {
+      "TABLE_NAME": "inventory_movements",
+      "COLUMN_NAME": "referenceType"
+    },
+    {
+      "TABLE_NAME": "inventory_movements",
+      "COLUMN_NAME": "referenceId"
+    },
+    {
+      "TABLE_NAME": "inventory_movements",
+      "COLUMN_NAME": "notes"
+    },
+    {
+      "TABLE_NAME": "inventory_movements",
+      "COLUMN_NAME": "createdBy"
+    },
+    {
+      "TABLE_NAME": "inventory_movements",
+      "COLUMN_NAME": "createdAt"
+    },
+    {
+      "TABLE_NAME": "payment_allocations",
+      "COLUMN_NAME": "id"
+    },
+    {
+      "TABLE_NAME": "payment_allocations",
+      "COLUMN_NAME": "paymentId"
+    },
+    {
+      "TABLE_NAME": "payment_allocations",
+      "COLUMN_NAME": "invoiceType"
+    },
+    {
+      "TABLE_NAME": "payment_allocations",
+      "COLUMN_NAME": "invoiceId"
+    },
+    {
+      "TABLE_NAME": "payment_allocations",
+      "COLUMN_NAME": "allocatedAmount"
+    },
+    {
+      "TABLE_NAME": "payment_allocations",
+      "COLUMN_NAME": "createdAt"
+    },
+    {
+      "TABLE_NAME": "payment_allocations",
+      "COLUMN_NAME": "allocationMode"
+    },
+    {
+      "TABLE_NAME": "payment_allocations",
+      "COLUMN_NAME": "allocatedBy"
+    },
+    {
+      "TABLE_NAME": "payment_allocations",
+      "COLUMN_NAME": "allocatedAt"
+    },
+    {
+      "TABLE_NAME": "payments",
+      "COLUMN_NAME": "id"
+    },
+    {
+      "TABLE_NAME": "payments",
+      "COLUMN_NAME": "branchId"
+    },
+    {
+      "TABLE_NAME": "payments",
+      "COLUMN_NAME": "paymentNumber"
+    },
+    {
+      "TABLE_NAME": "payments",
+      "COLUMN_NAME": "type"
+    },
+    {
+      "TABLE_NAME": "payments",
+      "COLUMN_NAME": "partyType"
+    },
+    {
+      "TABLE_NAME": "payments",
+      "COLUMN_NAME": "partyId"
+    },
+    {
+      "TABLE_NAME": "payments",
+      "COLUMN_NAME": "amount"
+    },
+    {
+      "TABLE_NAME": "payments",
+      "COLUMN_NAME": "paymentMethod"
+    },
+    {
+      "TABLE_NAME": "payments",
+      "COLUMN_NAME": "paymentDate"
+    },
+    {
+      "TABLE_NAME": "payments",
+      "COLUMN_NAME": "referenceNumber"
+    },
+    {
+      "TABLE_NAME": "payments",
+      "COLUMN_NAME": "bankName"
+    },
+    {
+      "TABLE_NAME": "payments",
+      "COLUMN_NAME": "chequeNumber"
+    },
+    {
+      "TABLE_NAME": "payments",
+      "COLUMN_NAME": "chequeDate"
+    },
+    {
+      "TABLE_NAME": "payments",
+      "COLUMN_NAME": "notes"
+    },
+    {
+      "TABLE_NAME": "payments",
+      "COLUMN_NAME": "status"
+    },
+    {
+      "TABLE_NAME": "payments",
+      "COLUMN_NAME": "accountId"
+    },
+    {
+      "TABLE_NAME": "payments",
+      "COLUMN_NAME": "createdBy"
+    },
+    {
+      "TABLE_NAME": "payments",
+      "COLUMN_NAME": "postedAt"
+    },
+    {
+      "TABLE_NAME": "payments",
+      "COLUMN_NAME": "createdAt"
+    },
+    {
+      "TABLE_NAME": "payments",
+      "COLUMN_NAME": "creditBalance"
+    },
+    {
+      "TABLE_NAME": "payments",
+      "COLUMN_NAME": "multiPayments"
+    },
+    {
+      "TABLE_NAME": "purchase_invoice_lines",
+      "COLUMN_NAME": "id"
+    },
+    {
+      "TABLE_NAME": "purchase_invoice_lines",
+      "COLUMN_NAME": "invoiceId"
+    },
+    {
+      "TABLE_NAME": "purchase_invoice_lines",
+      "COLUMN_NAME": "productId"
+    },
+    {
+      "TABLE_NAME": "purchase_invoice_lines",
+      "COLUMN_NAME": "quantity"
+    },
+    {
+      "TABLE_NAME": "purchase_invoice_lines",
+      "COLUMN_NAME": "unitCost"
+    },
+    {
+      "TABLE_NAME": "purchase_invoice_lines",
+      "COLUMN_NAME": "taxRate"
+    },
+    {
+      "TABLE_NAME": "purchase_invoice_lines",
+      "COLUMN_NAME": "taxAmount"
+    },
+    {
+      "TABLE_NAME": "purchase_invoice_lines",
+      "COLUMN_NAME": "lineTotal"
+    },
+    {
+      "TABLE_NAME": "purchase_invoice_lines",
+      "COLUMN_NAME": "notes"
+    },
+    {
+      "TABLE_NAME": "purchase_invoice_lines",
+      "COLUMN_NAME": "discountPercent"
+    },
+    {
+      "TABLE_NAME": "purchase_invoice_lines",
+      "COLUMN_NAME": "discountAmount"
+    },
+    {
+      "TABLE_NAME": "purchase_invoice_lines",
+      "COLUMN_NAME": "unitId"
+    },
+    {
+      "TABLE_NAME": "purchase_invoice_lines",
+      "COLUMN_NAME": "unitName"
+    },
+    {
+      "TABLE_NAME": "purchase_invoice_lines",
+      "COLUMN_NAME": "unitConversionRatio"
+    },
+    {
+      "TABLE_NAME": "purchase_invoice_lines",
+      "COLUMN_NAME": "costSnapshot"
+    },
+    {
+      "TABLE_NAME": "purchase_invoice_lines",
+      "COLUMN_NAME": "vatType"
+    },
+    {
+      "TABLE_NAME": "purchase_invoice_lines",
+      "COLUMN_NAME": "vatAmount"
+    },
+    {
+      "TABLE_NAME": "purchase_invoice_lines",
+      "COLUMN_NAME": "vatRate"
+    },
+    {
+      "TABLE_NAME": "purchase_invoice_lines",
+      "COLUMN_NAME": "netAmount"
+    },
+    {
+      "TABLE_NAME": "purchase_invoice_lines",
+      "COLUMN_NAME": "allocated_expenses"
+    },
+    {
+      "TABLE_NAME": "purchase_invoice_lines",
+      "COLUMN_NAME": "vat_type"
+    },
+    {
+      "TABLE_NAME": "purchase_invoice_lines",
+      "COLUMN_NAME": "allocated_expense_per_unit"
+    },
+    {
+      "TABLE_NAME": "purchase_invoice_lines",
+      "COLUMN_NAME": "manual_allocated_amount"
+    }
+  ],
+  "messages": [],
+  "stdout": "TABLE_NAME\tCOLUMN_NAME\nbundle_components\tid\nbundle_components\tbundle_item_id\nbundle_components\tcomponent_item_id\nbundle_components\tqty_in_base_unit\nbundle_components\tsort_order\nbundle_components\tcreated_at\nbundle_components\tupdated_at\ninventory_movements\tid\ninventory_movements\tbranchId\ninventory_movements\tproductId\ninventory_movements\twarehouseId\ninventory_movements\ttype\ninventory_movements\tquantity\ninventory_movements\tunitCost\ninventory_movements\ttotalCost\ninventory_movements\treferenceType\ninventory_movements\treferenceId\ninventory_movements\tnotes\ninventory_movements\tcreatedBy\ninventory_movements\tcreatedAt\npayment_allocations\tid\npayment_allocations\tpaymentId\npayment_allocations\tinvoiceType\npayment_allocations\tinvoiceId\npayment_allocations\tallocatedAmount\npayment_allocations\tcreatedAt\npayment_allocations\tallocationMode\npayment_allocations\tallocatedBy\npayment_allocations\tallocatedAt\npayments\tid\npayments\tbranchId\npayments\tpaymentNumber\npayments\ttype\npayments\tpartyType\npayments\tpartyId\npayments\tamount\npayments\tpaymentMethod\npayments\tpaymentDate\npayments\treferenceNumber\npayments\tbankName\npayments\tchequeNumber\npayments\tchequeDate\npayments\tnotes\npayments\tstatus\npayments\taccountId\npayments\tcreatedBy\npayments\tpostedAt\npayments\tcreatedAt\npayments\tcreditBalance\npayments\tmultiPayments\npurchase_invoice_lines\tid\npurchase_invoice_lines\tinvoiceId\npurchase_invoice_lines\tproductId\npurchase_invoice_lines\tquantity\npurchase_invoice_lines\tunitCost\npurchase_invoice_lines\ttaxRate\npurchase_invoice_lines\ttaxAmount\npurchase_invoice_lines\tlineTotal\npurchase_invoice_lines\tnotes\npurchase_invoice_lines\tdiscountPercent\npurchase_invoice_lines\tdiscountAmount\npurchase_invoice_lines\tunitId\npurchase_invoice_lines\tunitName\npurchase_invoice_lines\tunitConversionRatio\npurchase_invoice_lines\tcostSnapshot\npurchase_invoice_lines\tvatType\npurchase_invoice_lines\tvatAmount\npurchase_invoice_lines\tvatRate\npurchase_invoice_lines\tnetAmount\npurchase_invoice_lines\tallocated_expenses\npurchase_invoice_lines\tvat_type\npurchase_invoice_lines\tallocated_expense_per_unit\npurchase_invoice_lines\tmanual_allocated_amount\n",
+  "stderr": "",
+  "execution_time_ms": 1541
+}

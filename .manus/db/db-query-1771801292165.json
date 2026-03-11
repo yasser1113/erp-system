@@ -1,0 +1,352 @@
+{
+  "query": "SELECT * FROM system_settings LIMIT 60;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2PycjwW7GD79x1J.8c9090fbfda7 --database 2xTEGQFh4ZKLnBVdqGiAks --execute SELECT * FROM system_settings LIMIT 60;",
+  "rows": [
+    {
+      "id": "1",
+      "key": "company_name",
+      "value": "شركتي للتجارة",
+      "group": "company",
+      "label": "اسم الشركة",
+      "createdAt": "2026-02-21 02:51:58",
+      "updatedAt": "2026-02-21 02:51:58"
+    },
+    {
+      "id": "2",
+      "key": "company_name_en",
+      "value": "My Trading Company",
+      "group": "company",
+      "label": "Company Name (EN)",
+      "createdAt": "2026-02-21 02:51:58",
+      "updatedAt": "2026-02-21 02:51:58"
+    },
+    {
+      "id": "3",
+      "key": "company_address",
+      "value": "الرياض، المملكة العربية السعودية",
+      "group": "company",
+      "label": "عنوان الشركة",
+      "createdAt": "2026-02-21 02:51:58",
+      "updatedAt": "2026-02-21 02:51:58"
+    },
+    {
+      "id": "4",
+      "key": "company_phone",
+      "value": "0500000000",
+      "group": "company",
+      "label": "هاتف الشركة",
+      "createdAt": "2026-02-21 02:51:58",
+      "updatedAt": "2026-02-21 02:51:58"
+    },
+    {
+      "id": "5",
+      "key": "company_email",
+      "value": "info@company.com",
+      "group": "company",
+      "label": "البريد الإلكتروني",
+      "createdAt": "2026-02-21 02:51:58",
+      "updatedAt": "2026-02-21 02:51:58"
+    },
+    {
+      "id": "6",
+      "key": "company_vat_number",
+      "value": "300000000000003",
+      "group": "company",
+      "label": "الرقم الضريبي",
+      "createdAt": "2026-02-21 02:51:58",
+      "updatedAt": "2026-02-21 02:51:58"
+    },
+    {
+      "id": "7",
+      "key": "company_cr_number",
+      "value": "1010000000",
+      "group": "company",
+      "label": "السجل التجاري",
+      "createdAt": "2026-02-21 02:51:58",
+      "updatedAt": "2026-02-21 02:51:58"
+    },
+    {
+      "id": "8",
+      "key": "currency",
+      "value": "SAR",
+      "group": "general",
+      "label": "العملة",
+      "createdAt": "2026-02-21 02:51:58",
+      "updatedAt": "2026-02-21 02:51:58"
+    },
+    {
+      "id": "9",
+      "key": "currency_symbol",
+      "value": "ر.س",
+      "group": "general",
+      "label": "رمز العملة",
+      "createdAt": "2026-02-21 02:51:58",
+      "updatedAt": "2026-02-21 02:51:58"
+    },
+    {
+      "id": "10",
+      "key": "vat_rate",
+      "value": "15",
+      "group": "tax",
+      "label": "نسبة ضريبة القيمة المضافة",
+      "createdAt": "2026-02-21 02:51:58",
+      "updatedAt": "2026-02-21 02:51:58"
+    },
+    {
+      "id": "11",
+      "key": "invoice_prefix",
+      "value": "INV",
+      "group": "invoices",
+      "label": "بادئة فاتورة المبيعات",
+      "createdAt": "2026-02-21 02:51:58",
+      "updatedAt": "2026-02-21 02:51:58"
+    },
+    {
+      "id": "12",
+      "key": "purchase_prefix",
+      "value": "PUR",
+      "group": "invoices",
+      "label": "بادئة فاتورة المشتريات",
+      "createdAt": "2026-02-21 02:51:58",
+      "updatedAt": "2026-02-21 02:51:58"
+    },
+    {
+      "id": "13",
+      "key": "return_prefix",
+      "value": "RET",
+      "group": "invoices",
+      "label": "بادئة فاتورة المرتجعات",
+      "createdAt": "2026-02-21 02:51:58",
+      "updatedAt": "2026-02-21 02:51:58"
+    },
+    {
+      "id": "14",
+      "key": "payment_prefix",
+      "value": "PAY",
+      "group": "invoices",
+      "label": "بادئة سند القبض",
+      "createdAt": "2026-02-21 02:51:58",
+      "updatedAt": "2026-02-21 02:51:58"
+    },
+    {
+      "id": "15",
+      "key": "fiscal_year_start",
+      "value": "01-01",
+      "group": "accounting",
+      "label": "بداية السنة المالية",
+      "createdAt": "2026-02-21 02:51:58",
+      "updatedAt": "2026-02-21 02:51:58"
+    },
+    {
+      "id": "16",
+      "key": "low_stock_alert",
+      "value": "true",
+      "group": "inventory",
+      "label": "تنبيه المخزون المنخفض",
+      "createdAt": "2026-02-21 02:51:58",
+      "updatedAt": "2026-02-21 02:51:58"
+    },
+    {
+      "id": "17",
+      "key": "auto_journal_entries",
+      "value": "true",
+      "group": "accounting",
+      "label": "قيود محاسبية تلقائية",
+      "createdAt": "2026-02-21 02:51:58",
+      "updatedAt": "2026-02-21 02:51:58"
+    },
+    {
+      "id": "18",
+      "key": "zatca_enabled",
+      "value": "false",
+      "group": "zatca",
+      "label": "تفعيل الفوترة الإلكترونية ZATCA",
+      "createdAt": "2026-02-21 02:51:58",
+      "updatedAt": "2026-02-21 02:51:58"
+    },
+    {
+      "id": "19",
+      "key": "zatca_environment",
+      "value": "sandbox",
+      "group": "zatca",
+      "label": "بيئة ZATCA",
+      "createdAt": "2026-02-21 02:51:58",
+      "updatedAt": "2026-02-21 02:51:58"
+    },
+    {
+      "id": "20",
+      "key": "max_discount_without_approval",
+      "value": "10",
+      "group": "sales",
+      "label": "أقصى خصم بدون موافقة (%)",
+      "createdAt": "2026-02-21 02:51:58",
+      "updatedAt": "2026-02-21 02:51:58"
+    },
+    {
+      "id": "21",
+      "key": "credit_limit_warning",
+      "value": "true",
+      "group": "sales",
+      "label": "تحذير تجاوز حد الائتمان",
+      "createdAt": "2026-02-21 02:51:58",
+      "updatedAt": "2026-02-21 02:51:58"
+    },
+    {
+      "id": "30001",
+      "key": "revenue_retail_account_id",
+      "value": "90001",
+      "group": "accounting",
+      "label": "حساب إيرادات التجزئة",
+      "createdAt": "2026-02-22 22:49:24",
+      "updatedAt": "2026-02-22 22:49:24"
+    },
+    {
+      "id": "30002",
+      "key": "revenue_wholesale_account_id",
+      "value": "90002",
+      "group": "accounting",
+      "label": "حساب إيرادات الجملة",
+      "createdAt": "2026-02-22 22:49:24",
+      "updatedAt": "2026-02-22 22:49:24"
+    },
+    {
+      "id": "30003",
+      "key": "revenue_service_account_id",
+      "value": "21",
+      "group": "accounting",
+      "label": "حساب إيرادات الخدمات",
+      "createdAt": "2026-02-22 22:49:24",
+      "updatedAt": "2026-02-22 22:49:24"
+    },
+    {
+      "id": "30004",
+      "key": "ar_control_account_id",
+      "value": "5",
+      "group": "accounting",
+      "label": "حساب الذمم المدينة (AR)",
+      "createdAt": "2026-02-22 22:49:24",
+      "updatedAt": "2026-02-22 22:49:24"
+    },
+    {
+      "id": "30005",
+      "key": "ap_control_account_id",
+      "value": "13",
+      "group": "accounting",
+      "label": "حساب الذمم الدائنة (AP)",
+      "createdAt": "2026-02-22 22:49:24",
+      "updatedAt": "2026-02-22 22:49:24"
+    },
+    {
+      "id": "30006",
+      "key": "inventory_account_id",
+      "value": "6",
+      "group": "accounting",
+      "label": "حساب المخزون",
+      "createdAt": "2026-02-22 22:49:24",
+      "updatedAt": "2026-02-22 22:49:24"
+    },
+    {
+      "id": "30007",
+      "key": "cogs_account_id",
+      "value": "23",
+      "group": "accounting",
+      "label": "حساب تكلفة البضاعة المباعة",
+      "createdAt": "2026-02-22 22:49:24",
+      "updatedAt": "2026-02-22 22:49:24"
+    },
+    {
+      "id": "30008",
+      "key": "vat_output_account_id",
+      "value": "14",
+      "group": "accounting",
+      "label": "حساب ضريبة المخرجات",
+      "createdAt": "2026-02-22 22:49:24",
+      "updatedAt": "2026-02-22 22:49:24"
+    },
+    {
+      "id": "30009",
+      "key": "vat_input_account_id",
+      "value": "90007",
+      "group": "accounting",
+      "label": "حساب ضريبة المدخلات",
+      "createdAt": "2026-02-22 22:49:24",
+      "updatedAt": "2026-02-22 22:49:24"
+    },
+    {
+      "id": "30010",
+      "key": "cash_account_id",
+      "value": "3",
+      "group": "accounting",
+      "label": "حساب الصندوق",
+      "createdAt": "2026-02-22 22:49:24",
+      "updatedAt": "2026-02-22 22:49:24"
+    },
+    {
+      "id": "30011",
+      "key": "bank_account_id",
+      "value": "4",
+      "group": "accounting",
+      "label": "حساب البنك",
+      "createdAt": "2026-02-22 22:49:24",
+      "updatedAt": "2026-02-22 22:49:24"
+    },
+    {
+      "id": "30012",
+      "key": "cash_short_account_id",
+      "value": "90009",
+      "group": "accounting",
+      "label": "حساب عجز الصندوق",
+      "createdAt": "2026-02-22 22:49:24",
+      "updatedAt": "2026-02-22 22:49:24"
+    },
+    {
+      "id": "30013",
+      "key": "cash_over_account_id",
+      "value": "90005",
+      "group": "accounting",
+      "label": "حساب زيادة الصندوق",
+      "createdAt": "2026-02-22 22:49:24",
+      "updatedAt": "2026-02-22 22:49:24"
+    },
+    {
+      "id": "30014",
+      "key": "inventory_shrinkage_account_id",
+      "value": "60002",
+      "group": "accounting",
+      "label": "حساب عجز المخزون",
+      "createdAt": "2026-02-22 22:49:24",
+      "updatedAt": "2026-02-22 22:49:24"
+    },
+    {
+      "id": "30015",
+      "key": "inventory_writeoff_account_id",
+      "value": "27",
+      "group": "accounting",
+      "label": "حساب إتلاف المخزون",
+      "createdAt": "2026-02-22 22:49:24",
+      "updatedAt": "2026-02-22 22:49:24"
+    },
+    {
+      "id": "30016",
+      "key": "rounding_account_id",
+      "value": "90010",
+      "group": "accounting",
+      "label": "حساب فروق التقريب",
+      "createdAt": "2026-02-22 22:49:24",
+      "updatedAt": "2026-02-22 22:49:24"
+    },
+    {
+      "id": "30017",
+      "key": "opening_equity_account_id",
+      "value": "90008",
+      "group": "accounting",
+      "label": "حساب رصيد الإقلاع",
+      "createdAt": "2026-02-22 22:49:24",
+      "updatedAt": "2026-02-22 22:49:24"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tkey\tvalue\tgroup\tlabel\tcreatedAt\tupdatedAt\n1\tcompany_name\tشركتي للتجارة\tcompany\tاسم الشركة\t2026-02-21 02:51:58\t2026-02-21 02:51:58\n2\tcompany_name_en\tMy Trading Company\tcompany\tCompany Name (EN)\t2026-02-21 02:51:58\t2026-02-21 02:51:58\n3\tcompany_address\tالرياض، المملكة العربية السعودية\tcompany\tعنوان الشركة\t2026-02-21 02:51:58\t2026-02-21 02:51:58\n4\tcompany_phone\t0500000000\tcompany\tهاتف الشركة\t2026-02-21 02:51:58\t2026-02-21 02:51:58\n5\tcompany_email\tinfo@company.com\tcompany\tالبريد الإلكتروني\t2026-02-21 02:51:58\t2026-02-21 02:51:58\n6\tcompany_vat_number\t300000000000003\tcompany\tالرقم الضريبي\t2026-02-21 02:51:58\t2026-02-21 02:51:58\n7\tcompany_cr_number\t1010000000\tcompany\tالسجل التجاري\t2026-02-21 02:51:58\t2026-02-21 02:51:58\n8\tcurrency\tSAR\tgeneral\tالعملة\t2026-02-21 02:51:58\t2026-02-21 02:51:58\n9\tcurrency_symbol\tر.س\tgeneral\tرمز العملة\t2026-02-21 02:51:58\t2026-02-21 02:51:58\n10\tvat_rate\t15\ttax\tنسبة ضريبة القيمة المضافة\t2026-02-21 02:51:58\t2026-02-21 02:51:58\n11\tinvoice_prefix\tINV\tinvoices\tبادئة فاتورة المبيعات\t2026-02-21 02:51:58\t2026-02-21 02:51:58\n12\tpurchase_prefix\tPUR\tinvoices\tبادئة فاتورة المشتريات\t2026-02-21 02:51:58\t2026-02-21 02:51:58\n13\treturn_prefix\tRET\tinvoices\tبادئة فاتورة المرتجعات\t2026-02-21 02:51:58\t2026-02-21 02:51:58\n14\tpayment_prefix\tPAY\tinvoices\tبادئة سند القبض\t2026-02-21 02:51:58\t2026-02-21 02:51:58\n15\tfiscal_year_start\t01-01\taccounting\tبداية السنة المالية\t2026-02-21 02:51:58\t2026-02-21 02:51:58\n16\tlow_stock_alert\ttrue\tinventory\tتنبيه المخزون المنخفض\t2026-02-21 02:51:58\t2026-02-21 02:51:58\n17\tauto_journal_entries\ttrue\taccounting\tقيود محاسبية تلقائية\t2026-02-21 02:51:58\t2026-02-21 02:51:58\n18\tzatca_enabled\tfalse\tzatca\tتفعيل الفوترة الإلكترونية ZATCA\t2026-02-21 02:51:58\t2026-02-21 02:51:58\n19\tzatca_environment\tsandbox\tzatca\tبيئة ZATCA\t2026-02-21 02:51:58\t2026-02-21 02:51:58\n20\tmax_discount_without_approval\t10\tsales\tأقصى خصم بدون موافقة (%)\t2026-02-21 02:51:58\t2026-02-21 02:51:58\n21\tcredit_limit_warning\ttrue\tsales\tتحذير تجاوز حد الائتمان\t2026-02-21 02:51:58\t2026-02-21 02:51:58\n30001\trevenue_retail_account_id\t90001\taccounting\tحساب إيرادات التجزئة\t2026-02-22 22:49:24\t2026-02-22 22:49:24\n30002\trevenue_wholesale_account_id\t90002\taccounting\tحساب إيرادات الجملة\t2026-02-22 22:49:24\t2026-02-22 22:49:24\n30003\trevenue_service_account_id\t21\taccounting\tحساب إيرادات الخدمات\t2026-02-22 22:49:24\t2026-02-22 22:49:24\n30004\tar_control_account_id\t5\taccounting\tحساب الذمم المدينة (AR)\t2026-02-22 22:49:24\t2026-02-22 22:49:24\n30005\tap_control_account_id\t13\taccounting\tحساب الذمم الدائنة (AP)\t2026-02-22 22:49:24\t2026-02-22 22:49:24\n30006\tinventory_account_id\t6\taccounting\tحساب المخزون\t2026-02-22 22:49:24\t2026-02-22 22:49:24\n30007\tcogs_account_id\t23\taccounting\tحساب تكلفة البضاعة المباعة\t2026-02-22 22:49:24\t2026-02-22 22:49:24\n30008\tvat_output_account_id\t14\taccounting\tحساب ضريبة المخرجات\t2026-02-22 22:49:24\t2026-02-22 22:49:24\n30009\tvat_input_account_id\t90007\taccounting\tحساب ضريبة المدخلات\t2026-02-22 22:49:24\t2026-02-22 22:49:24\n30010\tcash_account_id\t3\taccounting\tحساب الصندوق\t2026-02-22 22:49:24\t2026-02-22 22:49:24\n30011\tbank_account_id\t4\taccounting\tحساب البنك\t2026-02-22 22:49:24\t2026-02-22 22:49:24\n30012\tcash_short_account_id\t90009\taccounting\tحساب عجز الصندوق\t2026-02-22 22:49:24\t2026-02-22 22:49:24\n30013\tcash_over_account_id\t90005\taccounting\tحساب زيادة الصندوق\t2026-02-22 22:49:24\t2026-02-22 22:49:24\n30014\tinventory_shrinkage_account_id\t60002\taccounting\tحساب عجز المخزون\t2026-02-22 22:49:24\t2026-02-22 22:49:24\n30015\tinventory_writeoff_account_id\t27\taccounting\tحساب إتلاف المخزون\t2026-02-22 22:49:24\t2026-02-22 22:49:24\n30016\trounding_account_id\t90010\taccounting\tحساب فروق التقريب\t2026-02-22 22:49:24\t2026-02-22 22:49:24\n30017\topening_equity_account_id\t90008\taccounting\tحساب رصيد الإقلاع\t2026-02-22 22:49:24\t2026-02-22 22:49:24\n",
+  "stderr": "",
+  "execution_time_ms": 1538
+}

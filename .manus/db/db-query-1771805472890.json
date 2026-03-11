@@ -1,0 +1,25 @@
+{
+  "query": "\nSELECT p.id, p.code, p.nameAr, p.retailPrice, p.wholesalePrice,\n       pu.id as unit_id, pu.unit_name, pu.conversion_ratio, pu.barcode,\n       pu.retail_price as unit_retail, pu.wholesale_price as unit_wholesale,\n       pu.is_base_unit, pu.is_default_sales\nFROM products p\nJOIN product_units pu ON p.id = pu.product_id\nWHERE p.code = 'PP-PROOF-006'\nORDER BY pu.is_base_unit DESC, pu.id;\n",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2PycjwW7GD79x1J.8c9090fbfda7 --database 2xTEGQFh4ZKLnBVdqGiAks --execute \nSELECT p.id, p.code, p.nameAr, p.retailPrice, p.wholesalePrice,\n       pu.id as unit_id, pu.unit_name, pu.conversion_ratio, pu.barcode,\n       pu.retail_price as unit_retail, pu.wholesale_price as unit_wholesale,\n       pu.is_base_unit, pu.is_default_sales\nFROM products p\nJOIN product_units pu ON p.id = pu.product_id\nWHERE p.code = 'PP-PROOF-006'\nORDER BY pu.is_base_unit DESC, pu.id;\n",
+  "rows": [
+    {
+      "id": "600028",
+      "code": "PP-PROOF-006",
+      "nameAr": "صنف اختبار الإثبات PP-006",
+      "retailPrice": "120.0000",
+      "wholesalePrice": "96.0000",
+      "unit_id": "510025",
+      "unit_name": "قطعة",
+      "conversion_ratio": "1.000000",
+      "barcode": "NULL",
+      "unit_retail": "120.0000",
+      "unit_wholesale": "96.0000",
+      "is_base_unit": "1",
+      "is_default_sales": "1"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tcode\tnameAr\tretailPrice\twholesalePrice\tunit_id\tunit_name\tconversion_ratio\tbarcode\tunit_retail\tunit_wholesale\tis_base_unit\tis_default_sales\n600028\tPP-PROOF-006\tصنف اختبار الإثبات PP-006\t120.0000\t96.0000\t510025\tقطعة\t1.000000\tNULL\t120.0000\t96.0000\t1\t1\n",
+  "stderr": "",
+  "execution_time_ms": 1511
+}

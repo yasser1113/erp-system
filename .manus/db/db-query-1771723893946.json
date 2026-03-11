@@ -1,0 +1,9 @@
+{
+  "query": "\nINSERT INTO settings (`key`, value, label, category)\nVALUES ('enable_multi_branch_ui', 'false', 'تفعيل واجهة الفروع المتعددة', 'system')\nON DUPLICATE KEY UPDATE value = 'false';\n",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2PycjwW7GD79x1J.8c9090fbfda7 --database 2xTEGQFh4ZKLnBVdqGiAks --execute \nINSERT INTO settings (`key`, value, label, category)\nVALUES ('enable_multi_branch_ui', 'false', 'تفعيل واجهة الفروع المتعددة', 'system')\nON DUPLICATE KEY UPDATE value = 'false';\n",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 1531
+}

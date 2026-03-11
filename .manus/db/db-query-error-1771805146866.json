@@ -1,0 +1,8 @@
+{
+  "query": "\n-- Test: insert with empty string barcode\nINSERT INTO product_units (product_id, unit_name, conversion_ratio, barcode, is_base_unit, is_default_sales, is_default_purchase, retail_price, wholesale_price, min_price)\nVALUES (90101, 'قطعة_TEST', 1, '', 1, 1, 1, 120, 96, 0);\n",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2PycjwW7GD79x1J.8c9090fbfda7 --database 2xTEGQFh4ZKLnBVdqGiAks --execute \n-- Test: insert with empty string barcode\nINSERT INTO product_units (product_id, unit_name, conversion_ratio, barcode, is_base_unit, is_default_sales, is_default_purchase, retail_price, wholesale_price, min_price)\nVALUES (90101, 'قطعة_TEST', 1, '', 1, 1, 1, 120, 96, 0);\n",
+  "returncode": 1,
+  "logs": [
+    "ERROR 1062 (23000) at line 3: Duplicate entry '?' for key 'product_units.uq_pu_barcode'"
+  ]
+}

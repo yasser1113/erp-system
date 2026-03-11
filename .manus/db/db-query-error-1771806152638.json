@@ -1,0 +1,8 @@
+{
+  "query": "\nSELECT id, code, nameAr, accountType, isActive \nFROM accounts \nWHERE nameAr LIKE '%ضريبة%' OR nameAr LIKE '%مخزون%' OR nameAr LIKE '%تكلفة%' \n   OR nameAr LIKE '%إيراد%' OR nameAr LIKE '%مبيعات%' OR nameAr LIKE '%تقريب%' \n   OR nameAr LIKE '%إتلاف%' OR nameAr LIKE '%شطب%'\nORDER BY code\nLIMIT 20;\n",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2PycjwW7GD79x1J.8c9090fbfda7 --database 2xTEGQFh4ZKLnBVdqGiAks --execute \nSELECT id, code, nameAr, accountType, isActive \nFROM accounts \nWHERE nameAr LIKE '%ضريبة%' OR nameAr LIKE '%مخزون%' OR nameAr LIKE '%تكلفة%' \n   OR nameAr LIKE '%إيراد%' OR nameAr LIKE '%مبيعات%' OR nameAr LIKE '%تقريب%' \n   OR nameAr LIKE '%إتلاف%' OR nameAr LIKE '%شطب%'\nORDER BY code\nLIMIT 20;\n",
+  "returncode": 1,
+  "logs": [
+    "ERROR 1054 (42S22) at line 2: Unknown column 'accounttype' in 'field list'"
+  ]
+}

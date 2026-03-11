@@ -1,0 +1,9 @@
+{
+  "query": "ALTER TABLE `sales_invoices` \n  ADD COLUMN IF NOT EXISTS `shiftId` int,\n  ADD COLUMN IF NOT EXISTS `terminalId` int,\n  ADD COLUMN IF NOT EXISTS `cashierId` int;\n\nINSERT INTO `pos_terminals` (`name`, `warehouseId`, `isActive`, `createdAt`) \nVALUES ('الطرفية الرئيسية', 1, 1, UNIX_TIMESTAMP() * 1000);",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2PycjwW7GD79x1J.8c9090fbfda7 --database 2xTEGQFh4ZKLnBVdqGiAks --execute ALTER TABLE `sales_invoices` \n  ADD COLUMN IF NOT EXISTS `shiftId` int,\n  ADD COLUMN IF NOT EXISTS `terminalId` int,\n  ADD COLUMN IF NOT EXISTS `cashierId` int;\n\nINSERT INTO `pos_terminals` (`name`, `warehouseId`, `isActive`, `createdAt`) \nVALUES ('الطرفية الرئيسية', 1, 1, UNIX_TIMESTAMP() * 1000);",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 2155
+}

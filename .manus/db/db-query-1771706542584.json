@@ -1,0 +1,16 @@
+{
+  "query": "\n-- Verify data integrity after cleanup\nSELECT \n  (SELECT COUNT(*) FROM sales_invoice_lines sil WHERE NOT EXISTS (SELECT 1 FROM sales_invoices si WHERE si.id = sil.invoiceId)) as orphan_sales_lines,\n  (SELECT COUNT(*) FROM purchase_invoice_lines pil WHERE NOT EXISTS (SELECT 1 FROM purchase_invoices pi WHERE pi.id = pil.invoiceId)) as orphan_purchase_lines,\n  (SELECT COUNT(*) FROM journal_entry_lines jel WHERE NOT EXISTS (SELECT 1 FROM journal_entries je WHERE je.id = jel.entryId)) as orphan_journal_lines,\n  (SELECT COUNT(*) FROM sales_invoices si WHERE ABS(si.totalAmount - COALESCE((SELECT SUM(sil.lineTotal) FROM sales_invoice_lines sil WHERE sil.invoiceId = si.id), 0)) > 0.01) as mismatched_totals;\n",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2PycjwW7GD79x1J.8c9090fbfda7 --database 2xTEGQFh4ZKLnBVdqGiAks --execute \n-- Verify data integrity after cleanup\nSELECT \n  (SELECT COUNT(*) FROM sales_invoice_lines sil WHERE NOT EXISTS (SELECT 1 FROM sales_invoices si WHERE si.id = sil.invoiceId)) as orphan_sales_lines,\n  (SELECT COUNT(*) FROM purchase_invoice_lines pil WHERE NOT EXISTS (SELECT 1 FROM purchase_invoices pi WHERE pi.id = pil.invoiceId)) as orphan_purchase_lines,\n  (SELECT COUNT(*) FROM journal_entry_lines jel WHERE NOT EXISTS (SELECT 1 FROM journal_entries je WHERE je.id = jel.entryId)) as orphan_journal_lines,\n  (SELECT COUNT(*) FROM sales_invoices si WHERE ABS(si.totalAmount - COALESCE((SELECT SUM(sil.lineTotal) FROM sales_invoice_lines sil WHERE sil.invoiceId = si.id), 0)) > 0.01) as mismatched_totals;\n",
+  "rows": [
+    {
+      "orphan_sales_lines": "0",
+      "orphan_purchase_lines": "0",
+      "orphan_journal_lines": "0",
+      "mismatched_totals": "3"
+    }
+  ],
+  "messages": [],
+  "stdout": "orphan_sales_lines\torphan_purchase_lines\torphan_journal_lines\tmismatched_totals\n0\t0\t0\t3\n",
+  "stderr": "",
+  "execution_time_ms": 1645
+}

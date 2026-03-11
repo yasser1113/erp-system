@@ -1,0 +1,20 @@
+{
+  "query": "\n-- إضافة حساب مكاسب المخزون (Inventory Gain)\nINSERT IGNORE INTO accounts (code, nameAr, nameEn, type, isActive, level, parentId, createdAt)\nVALUES ('4102', 'مكاسب تسوية المخزون', 'Inventory Count Gain', 'revenue', true, 2, \n  (SELECT id FROM (SELECT id FROM accounts WHERE code='4100') AS t), NOW());\n\n-- إضافة حساب خسائر الهالك والتقلص (Inventory Shrinkage Loss)\nINSERT IGNORE INTO accounts (code, nameAr, nameEn, type, isActive, level, parentId, createdAt)\nVALUES ('5106', 'خسائر تقلص المخزون', 'Inventory Shrinkage Loss', 'expense', true, 2,\n  (SELECT id FROM (SELECT id FROM accounts WHERE code='5100') AS t), NOW());\n\nSELECT id, code, nameAr FROM accounts WHERE code IN ('4102', '5106');\n",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2PycjwW7GD79x1J.8c9090fbfda7 --database 2xTEGQFh4ZKLnBVdqGiAks --execute \n-- إضافة حساب مكاسب المخزون (Inventory Gain)\nINSERT IGNORE INTO accounts (code, nameAr, nameEn, type, isActive, level, parentId, createdAt)\nVALUES ('4102', 'مكاسب تسوية المخزون', 'Inventory Count Gain', 'revenue', true, 2, \n  (SELECT id FROM (SELECT id FROM accounts WHERE code='4100') AS t), NOW());\n\n-- إضافة حساب خسائر الهالك والتقلص (Inventory Shrinkage Loss)\nINSERT IGNORE INTO accounts (code, nameAr, nameEn, type, isActive, level, parentId, createdAt)\nVALUES ('5106', 'خسائر تقلص المخزون', 'Inventory Shrinkage Loss', 'expense', true, 2,\n  (SELECT id FROM (SELECT id FROM accounts WHERE code='5100') AS t), NOW());\n\nSELECT id, code, nameAr FROM accounts WHERE code IN ('4102', '5106');\n",
+  "rows": [
+    {
+      "id": "21",
+      "code": "4102",
+      "nameAr": "إيرادات أخرى"
+    },
+    {
+      "id": "60002",
+      "code": "5106",
+      "nameAr": "خسائر تقلص المخزون"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tcode\tnameAr\n21\t4102\tإيرادات أخرى\n60002\t5106\tخسائر تقلص المخزون\n",
+  "stderr": "",
+  "execution_time_ms": 2050
+}

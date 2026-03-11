@@ -1,0 +1,43 @@
+{
+  "query": "SELECT p.code, p.nameAr, p.retailPrice, p.wholesalePrice,\n       pu.unit_name, pu.conversion_ratio, pu.retail_price as unitRetail, pu.wholesale_price as unitWholesale,\n       pu.is_base_unit\nFROM products p\nLEFT JOIN product_units pu ON pu.product_id = p.id\nWHERE p.code = 'PP-PROOF-007'\nORDER BY pu.is_base_unit DESC, pu.conversion_ratio ASC;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2PycjwW7GD79x1J.8c9090fbfda7 --database 2xTEGQFh4ZKLnBVdqGiAks --execute SELECT p.code, p.nameAr, p.retailPrice, p.wholesalePrice,\n       pu.unit_name, pu.conversion_ratio, pu.retail_price as unitRetail, pu.wholesale_price as unitWholesale,\n       pu.is_base_unit\nFROM products p\nLEFT JOIN product_units pu ON pu.product_id = p.id\nWHERE p.code = 'PP-PROOF-007'\nORDER BY pu.is_base_unit DESC, pu.conversion_ratio ASC;",
+  "rows": [
+    {
+      "code": "PP-PROOF-007",
+      "nameAr": "صنف اختبار الإثبات PP-007",
+      "retailPrice": "120.0000",
+      "wholesalePrice": "96.0000",
+      "unit_name": "قطعة",
+      "conversion_ratio": "1.000000",
+      "unitRetail": "120.0000",
+      "unitWholesale": "96.0000",
+      "is_base_unit": "1"
+    },
+    {
+      "code": "PP-PROOF-007",
+      "nameAr": "صنف اختبار الإثبات PP-007",
+      "retailPrice": "120.0000",
+      "wholesalePrice": "96.0000",
+      "unit_name": "صندوق",
+      "conversion_ratio": "6.000000",
+      "unitRetail": "720.0000",
+      "unitWholesale": "576.0000",
+      "is_base_unit": "0"
+    },
+    {
+      "code": "PP-PROOF-007",
+      "nameAr": "صنف اختبار الإثبات PP-007",
+      "retailPrice": "120.0000",
+      "wholesalePrice": "96.0000",
+      "unit_name": "كرتون",
+      "conversion_ratio": "12.000000",
+      "unitRetail": "1350.0000",
+      "unitWholesale": "1152.0000",
+      "is_base_unit": "0"
+    }
+  ],
+  "messages": [],
+  "stdout": "code\tnameAr\tretailPrice\twholesalePrice\tunit_name\tconversion_ratio\tunitRetail\tunitWholesale\tis_base_unit\nPP-PROOF-007\tصنف اختبار الإثبات PP-007\t120.0000\t96.0000\tقطعة\t1.000000\t120.0000\t96.0000\t1\nPP-PROOF-007\tصنف اختبار الإثبات PP-007\t120.0000\t96.0000\tصندوق\t6.000000\t720.0000\t576.0000\t0\nPP-PROOF-007\tصنف اختبار الإثبات PP-007\t120.0000\t96.0000\tكرتون\t12.000000\t1350.0000\t1152.0000\t0\n",
+  "stderr": "",
+  "execution_time_ms": 1571
+}

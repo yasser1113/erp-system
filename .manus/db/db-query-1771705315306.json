@@ -1,0 +1,115 @@
+{
+  "query": "SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() ORDER BY TABLE_NAME;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2PycjwW7GD79x1J.8c9090fbfda7 --database 2xTEGQFh4ZKLnBVdqGiAks --execute SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() ORDER BY TABLE_NAME;",
+  "rows": [
+    {
+      "TABLE_NAME": "__drizzle_migrations"
+    },
+    {
+      "TABLE_NAME": "accounts"
+    },
+    {
+      "TABLE_NAME": "approval_requests"
+    },
+    {
+      "TABLE_NAME": "audit_logs"
+    },
+    {
+      "TABLE_NAME": "categories"
+    },
+    {
+      "TABLE_NAME": "commission_records"
+    },
+    {
+      "TABLE_NAME": "customers"
+    },
+    {
+      "TABLE_NAME": "department_summary"
+    },
+    {
+      "TABLE_NAME": "department_tags"
+    },
+    {
+      "TABLE_NAME": "disposal_note_lines"
+    },
+    {
+      "TABLE_NAME": "disposal_notes"
+    },
+    {
+      "TABLE_NAME": "expenses"
+    },
+    {
+      "TABLE_NAME": "inventory"
+    },
+    {
+      "TABLE_NAME": "inventory_movements"
+    },
+    {
+      "TABLE_NAME": "journal_entries"
+    },
+    {
+      "TABLE_NAME": "journal_entry_lines"
+    },
+    {
+      "TABLE_NAME": "notifications"
+    },
+    {
+      "TABLE_NAME": "payment_allocations"
+    },
+    {
+      "TABLE_NAME": "payments"
+    },
+    {
+      "TABLE_NAME": "price_list_items"
+    },
+    {
+      "TABLE_NAME": "price_lists"
+    },
+    {
+      "TABLE_NAME": "products"
+    },
+    {
+      "TABLE_NAME": "purchase_invoice_lines"
+    },
+    {
+      "TABLE_NAME": "purchase_invoices"
+    },
+    {
+      "TABLE_NAME": "sales_invoice_lines"
+    },
+    {
+      "TABLE_NAME": "sales_invoices"
+    },
+    {
+      "TABLE_NAME": "sales_reps"
+    },
+    {
+      "TABLE_NAME": "sales_summary_daily"
+    },
+    {
+      "TABLE_NAME": "settings"
+    },
+    {
+      "TABLE_NAME": "suppliers"
+    },
+    {
+      "TABLE_NAME": "system_settings"
+    },
+    {
+      "TABLE_NAME": "units"
+    },
+    {
+      "TABLE_NAME": "users"
+    },
+    {
+      "TABLE_NAME": "warehouses"
+    },
+    {
+      "TABLE_NAME": "zatca_queue"
+    }
+  ],
+  "messages": [],
+  "stdout": "TABLE_NAME\n__drizzle_migrations\naccounts\napproval_requests\naudit_logs\ncategories\ncommission_records\ncustomers\ndepartment_summary\ndepartment_tags\ndisposal_note_lines\ndisposal_notes\nexpenses\ninventory\ninventory_movements\njournal_entries\njournal_entry_lines\nnotifications\npayment_allocations\npayments\nprice_list_items\nprice_lists\nproducts\npurchase_invoice_lines\npurchase_invoices\nsales_invoice_lines\nsales_invoices\nsales_reps\nsales_summary_daily\nsettings\nsuppliers\nsystem_settings\nunits\nusers\nwarehouses\nzatca_queue\n",
+  "stderr": "",
+  "execution_time_ms": 1498
+}

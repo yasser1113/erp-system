@@ -1,0 +1,9 @@
+{
+  "query": "\nCREATE TABLE IF NOT EXISTS `aging_bucket_settings` (\n  `id` int AUTO_INCREMENT NOT NULL,\n  `sortOrder` int NOT NULL DEFAULT 0,\n  `label` varchar(100) NOT NULL,\n  `fromDays` int NOT NULL DEFAULT 0,\n  `toDays` int,\n  `isOpenEnded` boolean NOT NULL DEFAULT false,\n  `isActive` boolean NOT NULL DEFAULT true,\n  `createdAt` bigint,\n  `updatedAt` bigint,\n  CONSTRAINT `aging_bucket_settings_id` PRIMARY KEY(`id`)\n);\n\nINSERT INTO aging_bucket_settings (sortOrder, label, fromDays, toDays, isOpenEnded, isActive) VALUES\n  (1, 'جارية (0-30 يوم)',  0,  30, false, true),\n  (2, '31-60 يوم',        31,  60, false, true),\n  (3, '61-90 يوم',        61,  90, false, true),\n  (4, '+90 يوم',          91, NULL, true, true)\nON DUPLICATE KEY UPDATE sortOrder = sortOrder;\n",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2PycjwW7GD79x1J.8c9090fbfda7 --database 2xTEGQFh4ZKLnBVdqGiAks --execute \nCREATE TABLE IF NOT EXISTS `aging_bucket_settings` (\n  `id` int AUTO_INCREMENT NOT NULL,\n  `sortOrder` int NOT NULL DEFAULT 0,\n  `label` varchar(100) NOT NULL,\n  `fromDays` int NOT NULL DEFAULT 0,\n  `toDays` int,\n  `isOpenEnded` boolean NOT NULL DEFAULT false,\n  `isActive` boolean NOT NULL DEFAULT true,\n  `createdAt` bigint,\n  `updatedAt` bigint,\n  CONSTRAINT `aging_bucket_settings_id` PRIMARY KEY(`id`)\n);\n\nINSERT INTO aging_bucket_settings (sortOrder, label, fromDays, toDays, isOpenEnded, isActive) VALUES\n  (1, 'جارية (0-30 يوم)',  0,  30, false, true),\n  (2, '31-60 يوم',        31,  60, false, true),\n  (3, '61-90 يوم',        61,  90, false, true),\n  (4, '+90 يوم',          91, NULL, true, true)\nON DUPLICATE KEY UPDATE sortOrder = sortOrder;\n",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 2129
+}

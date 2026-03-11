@@ -1,0 +1,37 @@
+{
+  "query": "SHOW CREATE TABLE product_units;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2PycjwW7GD79x1J.8c9090fbfda7 --database 2xTEGQFh4ZKLnBVdqGiAks --execute SHOW CREATE TABLE product_units;",
+  "rows": [
+    {
+      "Table": "product_units",
+      "Create Table": "CREATE TABLE `product_units` ("
+    }
+  ],
+  "messages": [
+    "  `id` int NOT NULL AUTO_INCREMENT,",
+    "  `product_id` int NOT NULL,",
+    "  `unit_name` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,",
+    "  `conversion_ratio` decimal(15,6) NOT NULL DEFAULT '1.000000',",
+    "  `barcode` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,",
+    "  `is_base_unit` tinyint(1) NOT NULL DEFAULT '0',",
+    "  `is_default_sales` tinyint(1) NOT NULL DEFAULT '0',",
+    "  `is_default_purchase` tinyint(1) NOT NULL DEFAULT '0',",
+    "  `is_active` tinyint(1) NOT NULL DEFAULT '1',",
+    "  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,",
+    "  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,",
+    "  `retail_price` decimal(15,4) NOT NULL DEFAULT '0',",
+    "  `wholesale_price` decimal(15,4) NOT NULL DEFAULT '0',",
+    "  `distributor_price` decimal(15,4) NOT NULL DEFAULT '0',",
+    "  `min_price` decimal(15,4) NOT NULL DEFAULT '0',",
+    "  PRIMARY KEY (`id`) /*T![clustered_index] CLUSTERED */,",
+    "  UNIQUE KEY `uq_pu_barcode` (`barcode`),",
+    "  KEY `fk_pu_product` (`product_id`),",
+    "  KEY `idx_pu_product` (`product_id`),",
+    "  KEY `idx_pu_barcode` (`barcode`),",
+    "  CONSTRAINT `fk_pu_product` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`)",
+    ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci AUTO_INCREMENT=540001"
+  ],
+  "stdout": "Table\tCreate Table\nproduct_units\tCREATE TABLE `product_units` (\n  `id` int NOT NULL AUTO_INCREMENT,\n  `product_id` int NOT NULL,\n  `unit_name` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `conversion_ratio` decimal(15,6) NOT NULL DEFAULT '1.000000',\n  `barcode` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,\n  `is_base_unit` tinyint(1) NOT NULL DEFAULT '0',\n  `is_default_sales` tinyint(1) NOT NULL DEFAULT '0',\n  `is_default_purchase` tinyint(1) NOT NULL DEFAULT '0',\n  `is_active` tinyint(1) NOT NULL DEFAULT '1',\n  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,\n  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,\n  `retail_price` decimal(15,4) NOT NULL DEFAULT '0',\n  `wholesale_price` decimal(15,4) NOT NULL DEFAULT '0',\n  `distributor_price` decimal(15,4) NOT NULL DEFAULT '0',\n  `min_price` decimal(15,4) NOT NULL DEFAULT '0',\n  PRIMARY KEY (`id`) /*T![clustered_index] CLUSTERED */,\n  UNIQUE KEY `uq_pu_barcode` (`barcode`),\n  KEY `fk_pu_product` (`product_id`),\n  KEY `idx_pu_product` (`product_id`),\n  KEY `idx_pu_barcode` (`barcode`),\n  CONSTRAINT `fk_pu_product` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci AUTO_INCREMENT=540001\n",
+  "stderr": "",
+  "execution_time_ms": 1725
+}

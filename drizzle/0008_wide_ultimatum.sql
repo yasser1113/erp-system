@@ -1,0 +1,42 @@
+CREATE TABLE `go_live_config` (
+	`id` int AUTO_INCREMENT NOT NULL,
+	`goLiveDate` date NOT NULL,
+	`fiscalYearStart` date NOT NULL,
+	`companyName` varchar(200) NOT NULL,
+	`baseCurrency` varchar(10) NOT NULL DEFAULT 'SAR',
+	`vatNumber` varchar(50),
+	`status` enum('draft','in_progress','completed') NOT NULL DEFAULT 'draft',
+	`cleanedAt` timestamp,
+	`activatedAt` timestamp,
+	`activatedBy` int,
+	`notes` text,
+	`createdAt` timestamp NOT NULL DEFAULT (now()),
+	`updatedAt` timestamp NOT NULL DEFAULT (now()),
+	CONSTRAINT `go_live_config_id` PRIMARY KEY(`id`)
+);
+--> statement-breakpoint
+CREATE TABLE `opening_balance_entries` (
+	`id` int AUTO_INCREMENT NOT NULL,
+	`goLiveId` int NOT NULL,
+	`entryType` enum('customer_ar','supplier_ap','inventory','cash','bank','account') NOT NULL,
+	`customerId` int,
+	`customerName` varchar(200),
+	`supplierId` int,
+	`supplierName` varchar(200),
+	`productId` int,
+	`productName` varchar(200),
+	`warehouseId` int,
+	`quantity` decimal(15,4),
+	`unitCost` decimal(15,4),
+	`accountId` int,
+	`accountName` varchar(200),
+	`amount` decimal(15,4) NOT NULL,
+	`referenceNo` varchar(100),
+	`notes` text,
+	`journalEntryId` int,
+	`isPosted` boolean NOT NULL DEFAULT false,
+	`postedAt` timestamp,
+	`postedBy` int,
+	`createdAt` timestamp NOT NULL DEFAULT (now()),
+	CONSTRAINT `opening_balance_entries_id` PRIMARY KEY(`id`)
+);

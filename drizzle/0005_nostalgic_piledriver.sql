@@ -1,0 +1,1 @@
+ALTER TABLE `purchase_invoices` ADD `allocation_mode` enum('auto','manual') DEFAULT 'auto';

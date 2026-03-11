@@ -1,0 +1,9 @@
+{
+  "query": "UPDATE product_units pu\nJOIN products p ON pu.product_id = p.id\nSET\n  pu.retail_price = CASE\n    WHEN pu.is_base_unit = 1 THEN COALESCE(p.retailPrice, 0)\n    ELSE ROUND(COALESCE(p.retailPrice, 0) * pu.conversion_ratio, 4)\n  END,\n  pu.wholesale_price = CASE\n    WHEN pu.is_base_unit = 1 THEN COALESCE(p.wholesalePrice, 0)\n    ELSE ROUND(COALESCE(p.wholesalePrice, 0) * pu.conversion_ratio, 4)\n  END,\n  pu.distributor_price = CASE\n    WHEN pu.is_base_unit = 1 THEN COALESCE(p.minPrice, 0)\n    ELSE ROUND(COALESCE(p.minPrice, 0) * pu.conversion_ratio, 4)\n  END,\n  pu.min_price = CASE\n    WHEN pu.is_base_unit = 1 THEN COALESCE(p.minPrice, 0)\n    ELSE ROUND(COALESCE(p.minPrice, 0) * pu.conversion_ratio, 4)\n  END;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2PycjwW7GD79x1J.8c9090fbfda7 --database 2xTEGQFh4ZKLnBVdqGiAks --execute UPDATE product_units pu\nJOIN products p ON pu.product_id = p.id\nSET\n  pu.retail_price = CASE\n    WHEN pu.is_base_unit = 1 THEN COALESCE(p.retailPrice, 0)\n    ELSE ROUND(COALESCE(p.retailPrice, 0) * pu.conversion_ratio, 4)\n  END,\n  pu.wholesale_price = CASE\n    WHEN pu.is_base_unit = 1 THEN COALESCE(p.wholesalePrice, 0)\n    ELSE ROUND(COALESCE(p.wholesalePrice, 0) * pu.conversion_ratio, 4)\n  END,\n  pu.distributor_price = CASE\n    WHEN pu.is_base_unit = 1 THEN COALESCE(p.minPrice, 0)\n    ELSE ROUND(COALESCE(p.minPrice, 0) * pu.conversion_ratio, 4)\n  END,\n  pu.min_price = CASE\n    WHEN pu.is_base_unit = 1 THEN COALESCE(p.minPrice, 0)\n    ELSE ROUND(COALESCE(p.minPrice, 0) * pu.conversion_ratio, 4)\n  END;",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 1591
+}

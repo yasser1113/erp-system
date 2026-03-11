@@ -1,0 +1,142 @@
+{
+  "query": "\n-- Check sales_invoices columns\nSELECT COLUMN_NAME FROM information_schema.COLUMNS \nWHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='sales_invoices'\nORDER BY ORDINAL_POSITION;\n",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2PycjwW7GD79x1J.8c9090fbfda7 --database 2xTEGQFh4ZKLnBVdqGiAks --execute \n-- Check sales_invoices columns\nSELECT COLUMN_NAME FROM information_schema.COLUMNS \nWHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='sales_invoices'\nORDER BY ORDINAL_POSITION;\n",
+  "rows": [
+    {
+      "COLUMN_NAME": "id"
+    },
+    {
+      "COLUMN_NAME": "branchId"
+    },
+    {
+      "COLUMN_NAME": "invoiceNumber"
+    },
+    {
+      "COLUMN_NAME": "type"
+    },
+    {
+      "COLUMN_NAME": "invoice_category"
+    },
+    {
+      "COLUMN_NAME": "customerId"
+    },
+    {
+      "COLUMN_NAME": "warehouseId"
+    },
+    {
+      "COLUMN_NAME": "salesRepId"
+    },
+    {
+      "COLUMN_NAME": "invoiceDate"
+    },
+    {
+      "COLUMN_NAME": "dueDate"
+    },
+    {
+      "COLUMN_NAME": "subtotal"
+    },
+    {
+      "COLUMN_NAME": "discountAmount"
+    },
+    {
+      "COLUMN_NAME": "discountPercent"
+    },
+    {
+      "COLUMN_NAME": "taxAmount"
+    },
+    {
+      "COLUMN_NAME": "totalAmount"
+    },
+    {
+      "COLUMN_NAME": "paidAmount"
+    },
+    {
+      "COLUMN_NAME": "remainingAmount"
+    },
+    {
+      "COLUMN_NAME": "status"
+    },
+    {
+      "COLUMN_NAME": "paymentMethod"
+    },
+    {
+      "COLUMN_NAME": "notes"
+    },
+    {
+      "COLUMN_NAME": "originalInvoiceId"
+    },
+    {
+      "COLUMN_NAME": "returnReason"
+    },
+    {
+      "COLUMN_NAME": "createdBy"
+    },
+    {
+      "COLUMN_NAME": "postedBy"
+    },
+    {
+      "COLUMN_NAME": "postedAt"
+    },
+    {
+      "COLUMN_NAME": "createdAt"
+    },
+    {
+      "COLUMN_NAME": "updatedAt"
+    },
+    {
+      "COLUMN_NAME": "grossProfitSnapshot"
+    },
+    {
+      "COLUMN_NAME": "vatTotal"
+    },
+    {
+      "COLUMN_NAME": "departmentTagId"
+    },
+    {
+      "COLUMN_NAME": "invoiceUUID"
+    },
+    {
+      "COLUMN_NAME": "invoiceHash"
+    },
+    {
+      "COLUMN_NAME": "previousHash"
+    },
+    {
+      "COLUMN_NAME": "qrCode"
+    },
+    {
+      "COLUMN_NAME": "vatOutputAmount"
+    },
+    {
+      "COLUMN_NAME": "vatExemptAmount"
+    },
+    {
+      "COLUMN_NAME": "vatZeroAmount"
+    },
+    {
+      "COLUMN_NAME": "vatOutOfScopeAmt"
+    },
+    {
+      "COLUMN_NAME": "hashGeneratedAt"
+    },
+    {
+      "COLUMN_NAME": "sellerName"
+    },
+    {
+      "COLUMN_NAME": "sellerVatNumber"
+    },
+    {
+      "COLUMN_NAME": "shiftId"
+    },
+    {
+      "COLUMN_NAME": "terminalId"
+    },
+    {
+      "COLUMN_NAME": "cashierId"
+    }
+  ],
+  "messages": [],
+  "stdout": "COLUMN_NAME\nid\nbranchId\ninvoiceNumber\ntype\ninvoice_category\ncustomerId\nwarehouseId\nsalesRepId\ninvoiceDate\ndueDate\nsubtotal\ndiscountAmount\ndiscountPercent\ntaxAmount\ntotalAmount\npaidAmount\nremainingAmount\nstatus\npaymentMethod\nnotes\noriginalInvoiceId\nreturnReason\ncreatedBy\npostedBy\npostedAt\ncreatedAt\nupdatedAt\ngrossProfitSnapshot\nvatTotal\ndepartmentTagId\ninvoiceUUID\ninvoiceHash\npreviousHash\nqrCode\nvatOutputAmount\nvatExemptAmount\nvatZeroAmount\nvatOutOfScopeAmt\nhashGeneratedAt\nsellerName\nsellerVatNumber\nshiftId\nterminalId\ncashierId\n",
+  "stderr": "",
+  "execution_time_ms": 1521
+}

@@ -1,0 +1,90 @@
+{
+  "query": "\n-- ===== COA VERIFICATION =====\nSELECT \n  id, code, nameAr, nameEn, type, \n  COALESCE(subType, 'none') as subType,\n  isActive,\n  ROUND(balance, 2) as balance\nFROM accounts\nWHERE code IN (\n  '2101','2101-I','2102',   -- VAT Input / VAT Output\n  '1301','1302',             -- Inventory\n  '5101','5102',             -- COGS\n  '4101','4101-R','4101-W', -- Revenue (parent + split)\n  '4105','4106','4107',      -- Cash Over / Rounding / Misc\n  '5109',                    -- Cash Short\n  '3102'                     -- Opening Balance Equity\n)\nORDER BY code;\n",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2PycjwW7GD79x1J.8c9090fbfda7 --database 2xTEGQFh4ZKLnBVdqGiAks --execute \n-- ===== COA VERIFICATION =====\nSELECT \n  id, code, nameAr, nameEn, type, \n  COALESCE(subType, 'none') as subType,\n  isActive,\n  ROUND(balance, 2) as balance\nFROM accounts\nWHERE code IN (\n  '2101','2101-I','2102',   -- VAT Input / VAT Output\n  '1301','1302',             -- Inventory\n  '5101','5102',             -- COGS\n  '4101','4101-R','4101-W', -- Revenue (parent + split)\n  '4105','4106','4107',      -- Cash Over / Rounding / Misc\n  '5109',                    -- Cash Short\n  '3102'                     -- Opening Balance Equity\n)\nORDER BY code;\n",
+  "rows": [
+    {
+      "id": "13",
+      "code": "2101",
+      "nameAr": "ذمم دائنة - موردين",
+      "nameEn": "Accounts Payable",
+      "type": "liability",
+      "subType": "none",
+      "isActive": "1",
+      "balance": "0.00"
+    },
+    {
+      "id": "14",
+      "code": "2102",
+      "nameAr": "ضريبة القيمة المضافة المستحقة",
+      "nameEn": "VAT Payable",
+      "type": "liability",
+      "subType": "none",
+      "isActive": "1",
+      "balance": "0.00"
+    },
+    {
+      "id": "18",
+      "code": "3102",
+      "nameAr": "الأرباح المحتجزة",
+      "nameEn": "Retained Earnings",
+      "type": "equity",
+      "subType": "none",
+      "isActive": "1",
+      "balance": "0.00"
+    },
+    {
+      "id": "20",
+      "code": "4101",
+      "nameAr": "إيرادات المبيعات",
+      "nameEn": "Sales Revenue",
+      "type": "revenue",
+      "subType": "none",
+      "isActive": "1",
+      "balance": "0.00"
+    },
+    {
+      "id": "90001",
+      "code": "4101-R",
+      "nameAr": "إيرادات المبيعات - تجزئة",
+      "nameEn": "Sales Revenue — Retail",
+      "type": "revenue",
+      "subType": "sales_retail",
+      "isActive": "1",
+      "balance": "0.00"
+    },
+    {
+      "id": "90002",
+      "code": "4101-W",
+      "nameAr": "إيرادات المبيعات - جملة",
+      "nameEn": "Sales Revenue — Wholesale",
+      "type": "revenue",
+      "subType": "sales_wholesale",
+      "isActive": "1",
+      "balance": "0.00"
+    },
+    {
+      "id": "23",
+      "code": "5101",
+      "nameAr": "تكلفة البضاعة المباعة",
+      "nameEn": "Cost of Goods Sold",
+      "type": "expense",
+      "subType": "none",
+      "isActive": "1",
+      "balance": "0.00"
+    },
+    {
+      "id": "24",
+      "code": "5102",
+      "nameAr": "مصاريف إدارية",
+      "nameEn": "Administrative Expenses",
+      "type": "expense",
+      "subType": "none",
+      "isActive": "1",
+      "balance": "0.00"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tcode\tnameAr\tnameEn\ttype\tsubType\tisActive\tbalance\n13\t2101\tذمم دائنة - موردين\tAccounts Payable\tliability\tnone\t1\t0.00\n14\t2102\tضريبة القيمة المضافة المستحقة\tVAT Payable\tliability\tnone\t1\t0.00\n18\t3102\tالأرباح المحتجزة\tRetained Earnings\tequity\tnone\t1\t0.00\n20\t4101\tإيرادات المبيعات\tSales Revenue\trevenue\tnone\t1\t0.00\n90001\t4101-R\tإيرادات المبيعات - تجزئة\tSales Revenue — Retail\trevenue\tsales_retail\t1\t0.00\n90002\t4101-W\tإيرادات المبيعات - جملة\tSales Revenue — Wholesale\trevenue\tsales_wholesale\t1\t0.00\n23\t5101\tتكلفة البضاعة المباعة\tCost of Goods Sold\texpense\tnone\t1\t0.00\n24\t5102\tمصاريف إدارية\tAdministrative Expenses\texpense\tnone\t1\t0.00\n",
+  "stderr": "",
+  "execution_time_ms": 1623
+}

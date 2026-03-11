@@ -1,0 +1,178 @@
+{
+  "query": "SELECT id, code, nameAr, type FROM accounts ORDER BY code;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2PycjwW7GD79x1J.8c9090fbfda7 --database 2xTEGQFh4ZKLnBVdqGiAks --execute SELECT id, code, nameAr, type FROM accounts ORDER BY code;",
+  "rows": [
+    {
+      "id": "1",
+      "code": "1",
+      "nameAr": "الأصول",
+      "type": "asset"
+    },
+    {
+      "id": "2",
+      "code": "11",
+      "nameAr": "الأصول المتداولة",
+      "type": "asset"
+    },
+    {
+      "id": "3",
+      "code": "1101",
+      "nameAr": "الصندوق",
+      "type": "asset"
+    },
+    {
+      "id": "4",
+      "code": "1102",
+      "nameAr": "البنك",
+      "type": "asset"
+    },
+    {
+      "id": "5",
+      "code": "1103",
+      "nameAr": "ذمم مدينة - عملاء",
+      "type": "asset"
+    },
+    {
+      "id": "6",
+      "code": "1104",
+      "nameAr": "المخزون",
+      "type": "asset"
+    },
+    {
+      "id": "7",
+      "code": "1105",
+      "nameAr": "مصاريف مدفوعة مقدماً",
+      "type": "asset"
+    },
+    {
+      "id": "8",
+      "code": "12",
+      "nameAr": "الأصول الثابتة",
+      "type": "asset"
+    },
+    {
+      "id": "9",
+      "code": "1201",
+      "nameAr": "الأثاث والمعدات",
+      "type": "asset"
+    },
+    {
+      "id": "10",
+      "code": "1202",
+      "nameAr": "السيارات",
+      "type": "asset"
+    },
+    {
+      "id": "11",
+      "code": "2",
+      "nameAr": "الخصوم",
+      "type": "liability"
+    },
+    {
+      "id": "12",
+      "code": "21",
+      "nameAr": "الخصوم المتداولة",
+      "type": "liability"
+    },
+    {
+      "id": "13",
+      "code": "2101",
+      "nameAr": "ذمم دائنة - موردين",
+      "type": "liability"
+    },
+    {
+      "id": "14",
+      "code": "2102",
+      "nameAr": "ضريبة القيمة المضافة المستحقة",
+      "type": "liability"
+    },
+    {
+      "id": "15",
+      "code": "2103",
+      "nameAr": "مصاريف مستحقة",
+      "type": "liability"
+    },
+    {
+      "id": "30002",
+      "code": "2104",
+      "nameAr": "ضريبة القيمة المضافة الصافية",
+      "type": "liability"
+    },
+    {
+      "id": "16",
+      "code": "3",
+      "nameAr": "حقوق الملكية",
+      "type": "equity"
+    },
+    {
+      "id": "17",
+      "code": "3101",
+      "nameAr": "رأس المال",
+      "type": "equity"
+    },
+    {
+      "id": "18",
+      "code": "3102",
+      "nameAr": "الأرباح المحتجزة",
+      "type": "equity"
+    },
+    {
+      "id": "19",
+      "code": "4",
+      "nameAr": "الإيرادات",
+      "type": "revenue"
+    },
+    {
+      "id": "20",
+      "code": "4101",
+      "nameAr": "إيرادات المبيعات",
+      "type": "revenue"
+    },
+    {
+      "id": "21",
+      "code": "4102",
+      "nameAr": "إيرادات أخرى",
+      "type": "revenue"
+    },
+    {
+      "id": "22",
+      "code": "5",
+      "nameAr": "المصاريف",
+      "type": "expense"
+    },
+    {
+      "id": "23",
+      "code": "5101",
+      "nameAr": "تكلفة البضاعة المباعة",
+      "type": "expense"
+    },
+    {
+      "id": "24",
+      "code": "5102",
+      "nameAr": "مصاريف إدارية",
+      "type": "expense"
+    },
+    {
+      "id": "25",
+      "code": "5103",
+      "nameAr": "مصاريف مبيعات",
+      "type": "expense"
+    },
+    {
+      "id": "26",
+      "code": "5104",
+      "nameAr": "مصاريف أخرى",
+      "type": "expense"
+    },
+    {
+      "id": "27",
+      "code": "5105",
+      "nameAr": "خسائر التالف والهالك",
+      "type": "expense"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tcode\tnameAr\ttype\n1\t1\tالأصول\tasset\n2\t11\tالأصول المتداولة\tasset\n3\t1101\tالصندوق\tasset\n4\t1102\tالبنك\tasset\n5\t1103\tذمم مدينة - عملاء\tasset\n6\t1104\tالمخزون\tasset\n7\t1105\tمصاريف مدفوعة مقدماً\tasset\n8\t12\tالأصول الثابتة\tasset\n9\t1201\tالأثاث والمعدات\tasset\n10\t1202\tالسيارات\tasset\n11\t2\tالخصوم\tliability\n12\t21\tالخصوم المتداولة\tliability\n13\t2101\tذمم دائنة - موردين\tliability\n14\t2102\tضريبة القيمة المضافة المستحقة\tliability\n15\t2103\tمصاريف مستحقة\tliability\n30002\t2104\tضريبة القيمة المضافة الصافية\tliability\n16\t3\tحقوق الملكية\tequity\n17\t3101\tرأس المال\tequity\n18\t3102\tالأرباح المحتجزة\tequity\n19\t4\tالإيرادات\trevenue\n20\t4101\tإيرادات المبيعات\trevenue\n21\t4102\tإيرادات أخرى\trevenue\n22\t5\tالمصاريف\texpense\n23\t5101\tتكلفة البضاعة المباعة\texpense\n24\t5102\tمصاريف إدارية\texpense\n25\t5103\tمصاريف مبيعات\texpense\n26\t5104\tمصاريف أخرى\texpense\n27\t5105\tخسائر التالف والهالك\texpense\n",
+  "stderr": "",
+  "execution_time_ms": 1515
+}

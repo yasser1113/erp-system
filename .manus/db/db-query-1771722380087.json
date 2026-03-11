@@ -1,0 +1,9 @@
+{
+  "query": "\nALTER TABLE expenses\n  ADD COLUMN supplierId INT NULL,\n  ADD COLUMN costCenterId INT NULL,\n  ADD COLUMN taxRate DECIMAL(5,2) NOT NULL DEFAULT 0,\n  ADD COLUMN taxAmount DECIMAL(15,4) NOT NULL DEFAULT 0,\n  ADD COLUMN totalAmount DECIMAL(15,4) NOT NULL DEFAULT 0,\n  ADD COLUMN referenceNumber VARCHAR(100) NULL,\n  ADD COLUMN journalEntryId INT NULL,\n  ADD COLUMN postedBy INT NULL,\n  ADD COLUMN postedAt TIMESTAMP NULL,\n  ADD COLUMN updatedAt TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP;\n\n-- Update totalAmount = amount for existing records\nUPDATE expenses SET totalAmount = amount WHERE totalAmount = 0;\n",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2PycjwW7GD79x1J.8c9090fbfda7 --database 2xTEGQFh4ZKLnBVdqGiAks --execute \nALTER TABLE expenses\n  ADD COLUMN supplierId INT NULL,\n  ADD COLUMN costCenterId INT NULL,\n  ADD COLUMN taxRate DECIMAL(5,2) NOT NULL DEFAULT 0,\n  ADD COLUMN taxAmount DECIMAL(15,4) NOT NULL DEFAULT 0,\n  ADD COLUMN totalAmount DECIMAL(15,4) NOT NULL DEFAULT 0,\n  ADD COLUMN referenceNumber VARCHAR(100) NULL,\n  ADD COLUMN journalEntryId INT NULL,\n  ADD COLUMN postedBy INT NULL,\n  ADD COLUMN postedAt TIMESTAMP NULL,\n  ADD COLUMN updatedAt TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP;\n\n-- Update totalAmount = amount for existing records\nUPDATE expenses SET totalAmount = amount WHERE totalAmount = 0;\n",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 3458
+}

@@ -1,0 +1,9 @@
+{
+  "query": "\nALTER TABLE products\n  ADD COLUMN vat_type ENUM('STANDARD_15','ZERO_RATED','EXEMPT','OUT_OF_SCOPE') NOT NULL DEFAULT 'STANDARD_15',\n  ADD COLUMN allow_below_cost TINYINT(1) NOT NULL DEFAULT 0,\n  ADD COLUMN max_discount_percent DECIMAL(5,2) NOT NULL DEFAULT 100.00,\n  ADD COLUMN inventory_account_id INT NULL,\n  ADD COLUMN cogs_account_id INT NULL,\n  ADD COLUMN revenue_account_id INT NULL,\n  ADD COLUMN allow_negative_stock_override TINYINT(1) NULL,\n  ADD COLUMN has_posted_transaction TINYINT(1) NOT NULL DEFAULT 0,\n  ADD COLUMN last_purchase_price DECIMAL(15,4) NULL;\n",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2PycjwW7GD79x1J.8c9090fbfda7 --database 2xTEGQFh4ZKLnBVdqGiAks --execute \nALTER TABLE products\n  ADD COLUMN vat_type ENUM('STANDARD_15','ZERO_RATED','EXEMPT','OUT_OF_SCOPE') NOT NULL DEFAULT 'STANDARD_15',\n  ADD COLUMN allow_below_cost TINYINT(1) NOT NULL DEFAULT 0,\n  ADD COLUMN max_discount_percent DECIMAL(5,2) NOT NULL DEFAULT 100.00,\n  ADD COLUMN inventory_account_id INT NULL,\n  ADD COLUMN cogs_account_id INT NULL,\n  ADD COLUMN revenue_account_id INT NULL,\n  ADD COLUMN allow_negative_stock_override TINYINT(1) NULL,\n  ADD COLUMN has_posted_transaction TINYINT(1) NOT NULL DEFAULT 0,\n  ADD COLUMN last_purchase_price DECIMAL(15,4) NULL;\n",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 2792
+}

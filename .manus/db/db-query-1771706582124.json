@@ -1,0 +1,9 @@
+{
+  "query": "\n-- Delete test FIFO invoices that have no lines (they were created for FIFO testing only)\n-- Also clean up their payment allocations and payments\nDELETE FROM payment_allocations WHERE invoiceId IN (30033, 30034, 30035);\nDELETE FROM sales_invoices WHERE id IN (30033, 30034, 30035);\n",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2PycjwW7GD79x1J.8c9090fbfda7 --database 2xTEGQFh4ZKLnBVdqGiAks --execute \n-- Delete test FIFO invoices that have no lines (they were created for FIFO testing only)\n-- Also clean up their payment allocations and payments\nDELETE FROM payment_allocations WHERE invoiceId IN (30033, 30034, 30035);\nDELETE FROM sales_invoices WHERE id IN (30033, 30034, 30035);\n",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 1739
+}

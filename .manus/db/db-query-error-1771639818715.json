@@ -1,0 +1,8 @@
+{
+  "query": "\n-- فحص البيانات الأولية\nSELECT 'warehouses' as tbl, COUNT(*) as cnt FROM warehouses\nUNION ALL SELECT 'units_of_measure', COUNT(*) FROM units_of_measure\nUNION ALL SELECT 'chart_of_accounts', COUNT(*) FROM chart_of_accounts\nUNION ALL SELECT 'system_settings', COUNT(*) FROM system_settings\nUNION ALL SELECT 'products', COUNT(*) FROM products\nUNION ALL SELECT 'customers', COUNT(*) FROM customers\nUNION ALL SELECT 'suppliers', COUNT(*) FROM suppliers\nUNION ALL SELECT 'price_lists', COUNT(*) FROM price_lists\nUNION ALL SELECT 'sales_reps', COUNT(*) FROM sales_reps\nUNION ALL SELECT 'department_tags', COUNT(*) FROM department_tags\nUNION ALL SELECT 'users', COUNT(*) FROM users;\n",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2PycjwW7GD79x1J.8c9090fbfda7 --database 2xTEGQFh4ZKLnBVdqGiAks --execute \n-- فحص البيانات الأولية\nSELECT 'warehouses' as tbl, COUNT(*) as cnt FROM warehouses\nUNION ALL SELECT 'units_of_measure', COUNT(*) FROM units_of_measure\nUNION ALL SELECT 'chart_of_accounts', COUNT(*) FROM chart_of_accounts\nUNION ALL SELECT 'system_settings', COUNT(*) FROM system_settings\nUNION ALL SELECT 'products', COUNT(*) FROM products\nUNION ALL SELECT 'customers', COUNT(*) FROM customers\nUNION ALL SELECT 'suppliers', COUNT(*) FROM suppliers\nUNION ALL SELECT 'price_lists', COUNT(*) FROM price_lists\nUNION ALL SELECT 'sales_reps', COUNT(*) FROM sales_reps\nUNION ALL SELECT 'department_tags', COUNT(*) FROM department_tags\nUNION ALL SELECT 'users', COUNT(*) FROM users;\n",
+  "returncode": 1,
+  "logs": [
+    "ERROR 1146 (42S02) at line 3: Table '2xtegqfh4zklnbvdqgiaks.units_of_measure' doesn't exist"
+  ]
+}

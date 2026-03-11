@@ -1,0 +1,8 @@
+{
+  "query": "SELECT setting_key, setting_value FROM system_settings WHERE setting_key LIKE '%cost%' OR setting_key LIKE '%method%' OR setting_key LIKE '%account%' OR setting_key LIKE '%inventory%' OR setting_key LIKE '%cogs%' OR setting_key LIKE '%revenue%' LIMIT 20;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2PycjwW7GD79x1J.8c9090fbfda7 --database 2xTEGQFh4ZKLnBVdqGiAks --execute SELECT setting_key, setting_value FROM system_settings WHERE setting_key LIKE '%cost%' OR setting_key LIKE '%method%' OR setting_key LIKE '%account%' OR setting_key LIKE '%inventory%' OR setting_key LIKE '%cogs%' OR setting_key LIKE '%revenue%' LIMIT 20;",
+  "returncode": 1,
+  "logs": [
+    "ERROR 1054 (42S22) at line 1: Unknown column 'setting_key' in 'where clause'"
+  ]
+}

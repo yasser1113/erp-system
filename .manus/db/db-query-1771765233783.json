@@ -1,0 +1,102 @@
+{
+  "query": "SELECT COLUMN_NAME, DATA_TYPE FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'sales_invoice_lines' ORDER BY ORDINAL_POSITION;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2PycjwW7GD79x1J.8c9090fbfda7 --database 2xTEGQFh4ZKLnBVdqGiAks --execute SELECT COLUMN_NAME, DATA_TYPE FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'sales_invoice_lines' ORDER BY ORDINAL_POSITION;",
+  "rows": [
+    {
+      "COLUMN_NAME": "id",
+      "DATA_TYPE": "int"
+    },
+    {
+      "COLUMN_NAME": "invoiceId",
+      "DATA_TYPE": "int"
+    },
+    {
+      "COLUMN_NAME": "productId",
+      "DATA_TYPE": "int"
+    },
+    {
+      "COLUMN_NAME": "quantity",
+      "DATA_TYPE": "decimal"
+    },
+    {
+      "COLUMN_NAME": "unitPrice",
+      "DATA_TYPE": "decimal"
+    },
+    {
+      "COLUMN_NAME": "costPrice",
+      "DATA_TYPE": "decimal"
+    },
+    {
+      "COLUMN_NAME": "discountPercent",
+      "DATA_TYPE": "decimal"
+    },
+    {
+      "COLUMN_NAME": "discountAmount",
+      "DATA_TYPE": "decimal"
+    },
+    {
+      "COLUMN_NAME": "taxRate",
+      "DATA_TYPE": "decimal"
+    },
+    {
+      "COLUMN_NAME": "taxAmount",
+      "DATA_TYPE": "decimal"
+    },
+    {
+      "COLUMN_NAME": "lineTotal",
+      "DATA_TYPE": "decimal"
+    },
+    {
+      "COLUMN_NAME": "notes",
+      "DATA_TYPE": "text"
+    },
+    {
+      "COLUMN_NAME": "is_bundle_line",
+      "DATA_TYPE": "tinyint"
+    },
+    {
+      "COLUMN_NAME": "bundle_cost_snapshot",
+      "DATA_TYPE": "decimal"
+    },
+    {
+      "COLUMN_NAME": "costSnapshot",
+      "DATA_TYPE": "decimal"
+    },
+    {
+      "COLUMN_NAME": "departmentTagId",
+      "DATA_TYPE": "int"
+    },
+    {
+      "COLUMN_NAME": "unit_id",
+      "DATA_TYPE": "int"
+    },
+    {
+      "COLUMN_NAME": "unit_name",
+      "DATA_TYPE": "varchar"
+    },
+    {
+      "COLUMN_NAME": "unit_conversion_ratio",
+      "DATA_TYPE": "int"
+    },
+    {
+      "COLUMN_NAME": "vatType",
+      "DATA_TYPE": "enum"
+    },
+    {
+      "COLUMN_NAME": "vatAmount",
+      "DATA_TYPE": "decimal"
+    },
+    {
+      "COLUMN_NAME": "vatRate",
+      "DATA_TYPE": "decimal"
+    },
+    {
+      "COLUMN_NAME": "netAmount",
+      "DATA_TYPE": "decimal"
+    }
+  ],
+  "messages": [],
+  "stdout": "COLUMN_NAME\tDATA_TYPE\nid\tint\ninvoiceId\tint\nproductId\tint\nquantity\tdecimal\nunitPrice\tdecimal\ncostPrice\tdecimal\ndiscountPercent\tdecimal\ndiscountAmount\tdecimal\ntaxRate\tdecimal\ntaxAmount\tdecimal\nlineTotal\tdecimal\nnotes\ttext\nis_bundle_line\ttinyint\nbundle_cost_snapshot\tdecimal\ncostSnapshot\tdecimal\ndepartmentTagId\tint\nunit_id\tint\nunit_name\tvarchar\nunit_conversion_ratio\tint\nvatType\tenum\nvatAmount\tdecimal\nvatRate\tdecimal\nnetAmount\tdecimal\n",
+  "stderr": "",
+  "execution_time_ms": 1594
+}

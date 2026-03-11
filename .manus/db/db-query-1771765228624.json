@@ -1,0 +1,330 @@
+{
+  "query": "SELECT TABLE_NAME, COLUMN_NAME, DATA_TYPE FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME IN ('sales_invoice_lines', 'sales_invoices') ORDER BY TABLE_NAME, ORDINAL_POSITION LIMIT 100;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2PycjwW7GD79x1J.8c9090fbfda7 --database 2xTEGQFh4ZKLnBVdqGiAks --execute SELECT TABLE_NAME, COLUMN_NAME, DATA_TYPE FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME IN ('sales_invoice_lines', 'sales_invoices') ORDER BY TABLE_NAME, ORDINAL_POSITION LIMIT 100;",
+  "rows": [
+    {
+      "TABLE_NAME": "sales_invoice_lines",
+      "COLUMN_NAME": "id",
+      "DATA_TYPE": "int"
+    },
+    {
+      "TABLE_NAME": "sales_invoice_lines",
+      "COLUMN_NAME": "invoiceId",
+      "DATA_TYPE": "int"
+    },
+    {
+      "TABLE_NAME": "sales_invoice_lines",
+      "COLUMN_NAME": "productId",
+      "DATA_TYPE": "int"
+    },
+    {
+      "TABLE_NAME": "sales_invoice_lines",
+      "COLUMN_NAME": "quantity",
+      "DATA_TYPE": "decimal"
+    },
+    {
+      "TABLE_NAME": "sales_invoice_lines",
+      "COLUMN_NAME": "unitPrice",
+      "DATA_TYPE": "decimal"
+    },
+    {
+      "TABLE_NAME": "sales_invoice_lines",
+      "COLUMN_NAME": "costPrice",
+      "DATA_TYPE": "decimal"
+    },
+    {
+      "TABLE_NAME": "sales_invoice_lines",
+      "COLUMN_NAME": "discountPercent",
+      "DATA_TYPE": "decimal"
+    },
+    {
+      "TABLE_NAME": "sales_invoice_lines",
+      "COLUMN_NAME": "discountAmount",
+      "DATA_TYPE": "decimal"
+    },
+    {
+      "TABLE_NAME": "sales_invoice_lines",
+      "COLUMN_NAME": "taxRate",
+      "DATA_TYPE": "decimal"
+    },
+    {
+      "TABLE_NAME": "sales_invoice_lines",
+      "COLUMN_NAME": "taxAmount",
+      "DATA_TYPE": "decimal"
+    },
+    {
+      "TABLE_NAME": "sales_invoice_lines",
+      "COLUMN_NAME": "lineTotal",
+      "DATA_TYPE": "decimal"
+    },
+    {
+      "TABLE_NAME": "sales_invoice_lines",
+      "COLUMN_NAME": "notes",
+      "DATA_TYPE": "text"
+    },
+    {
+      "TABLE_NAME": "sales_invoice_lines",
+      "COLUMN_NAME": "is_bundle_line",
+      "DATA_TYPE": "tinyint"
+    },
+    {
+      "TABLE_NAME": "sales_invoice_lines",
+      "COLUMN_NAME": "bundle_cost_snapshot",
+      "DATA_TYPE": "decimal"
+    },
+    {
+      "TABLE_NAME": "sales_invoice_lines",
+      "COLUMN_NAME": "costSnapshot",
+      "DATA_TYPE": "decimal"
+    },
+    {
+      "TABLE_NAME": "sales_invoice_lines",
+      "COLUMN_NAME": "departmentTagId",
+      "DATA_TYPE": "int"
+    },
+    {
+      "TABLE_NAME": "sales_invoice_lines",
+      "COLUMN_NAME": "unit_id",
+      "DATA_TYPE": "int"
+    },
+    {
+      "TABLE_NAME": "sales_invoice_lines",
+      "COLUMN_NAME": "unit_name",
+      "DATA_TYPE": "varchar"
+    },
+    {
+      "TABLE_NAME": "sales_invoice_lines",
+      "COLUMN_NAME": "unit_conversion_ratio",
+      "DATA_TYPE": "int"
+    },
+    {
+      "TABLE_NAME": "sales_invoice_lines",
+      "COLUMN_NAME": "vatType",
+      "DATA_TYPE": "enum"
+    },
+    {
+      "TABLE_NAME": "sales_invoice_lines",
+      "COLUMN_NAME": "vatAmount",
+      "DATA_TYPE": "decimal"
+    },
+    {
+      "TABLE_NAME": "sales_invoice_lines",
+      "COLUMN_NAME": "vatRate",
+      "DATA_TYPE": "decimal"
+    },
+    {
+      "TABLE_NAME": "sales_invoice_lines",
+      "COLUMN_NAME": "netAmount",
+      "DATA_TYPE": "decimal"
+    },
+    {
+      "TABLE_NAME": "sales_invoices",
+      "COLUMN_NAME": "id",
+      "DATA_TYPE": "int"
+    },
+    {
+      "TABLE_NAME": "sales_invoices",
+      "COLUMN_NAME": "branchId",
+      "DATA_TYPE": "int"
+    },
+    {
+      "TABLE_NAME": "sales_invoices",
+      "COLUMN_NAME": "invoiceNumber",
+      "DATA_TYPE": "varchar"
+    },
+    {
+      "TABLE_NAME": "sales_invoices",
+      "COLUMN_NAME": "type",
+      "DATA_TYPE": "enum"
+    },
+    {
+      "TABLE_NAME": "sales_invoices",
+      "COLUMN_NAME": "invoice_category",
+      "DATA_TYPE": "enum"
+    },
+    {
+      "TABLE_NAME": "sales_invoices",
+      "COLUMN_NAME": "customerId",
+      "DATA_TYPE": "int"
+    },
+    {
+      "TABLE_NAME": "sales_invoices",
+      "COLUMN_NAME": "warehouseId",
+      "DATA_TYPE": "int"
+    },
+    {
+      "TABLE_NAME": "sales_invoices",
+      "COLUMN_NAME": "salesRepId",
+      "DATA_TYPE": "int"
+    },
+    {
+      "TABLE_NAME": "sales_invoices",
+      "COLUMN_NAME": "invoiceDate",
+      "DATA_TYPE": "timestamp"
+    },
+    {
+      "TABLE_NAME": "sales_invoices",
+      "COLUMN_NAME": "dueDate",
+      "DATA_TYPE": "timestamp"
+    },
+    {
+      "TABLE_NAME": "sales_invoices",
+      "COLUMN_NAME": "subtotal",
+      "DATA_TYPE": "decimal"
+    },
+    {
+      "TABLE_NAME": "sales_invoices",
+      "COLUMN_NAME": "discountAmount",
+      "DATA_TYPE": "decimal"
+    },
+    {
+      "TABLE_NAME": "sales_invoices",
+      "COLUMN_NAME": "discountPercent",
+      "DATA_TYPE": "decimal"
+    },
+    {
+      "TABLE_NAME": "sales_invoices",
+      "COLUMN_NAME": "taxAmount",
+      "DATA_TYPE": "decimal"
+    },
+    {
+      "TABLE_NAME": "sales_invoices",
+      "COLUMN_NAME": "totalAmount",
+      "DATA_TYPE": "decimal"
+    },
+    {
+      "TABLE_NAME": "sales_invoices",
+      "COLUMN_NAME": "paidAmount",
+      "DATA_TYPE": "decimal"
+    },
+    {
+      "TABLE_NAME": "sales_invoices",
+      "COLUMN_NAME": "remainingAmount",
+      "DATA_TYPE": "decimal"
+    },
+    {
+      "TABLE_NAME": "sales_invoices",
+      "COLUMN_NAME": "status",
+      "DATA_TYPE": "enum"
+    },
+    {
+      "TABLE_NAME": "sales_invoices",
+      "COLUMN_NAME": "paymentMethod",
+      "DATA_TYPE": "enum"
+    },
+    {
+      "TABLE_NAME": "sales_invoices",
+      "COLUMN_NAME": "notes",
+      "DATA_TYPE": "text"
+    },
+    {
+      "TABLE_NAME": "sales_invoices",
+      "COLUMN_NAME": "originalInvoiceId",
+      "DATA_TYPE": "int"
+    },
+    {
+      "TABLE_NAME": "sales_invoices",
+      "COLUMN_NAME": "returnReason",
+      "DATA_TYPE": "text"
+    },
+    {
+      "TABLE_NAME": "sales_invoices",
+      "COLUMN_NAME": "createdBy",
+      "DATA_TYPE": "int"
+    },
+    {
+      "TABLE_NAME": "sales_invoices",
+      "COLUMN_NAME": "postedBy",
+      "DATA_TYPE": "int"
+    },
+    {
+      "TABLE_NAME": "sales_invoices",
+      "COLUMN_NAME": "postedAt",
+      "DATA_TYPE": "timestamp"
+    },
+    {
+      "TABLE_NAME": "sales_invoices",
+      "COLUMN_NAME": "createdAt",
+      "DATA_TYPE": "timestamp"
+    },
+    {
+      "TABLE_NAME": "sales_invoices",
+      "COLUMN_NAME": "updatedAt",
+      "DATA_TYPE": "timestamp"
+    },
+    {
+      "TABLE_NAME": "sales_invoices",
+      "COLUMN_NAME": "grossProfitSnapshot",
+      "DATA_TYPE": "decimal"
+    },
+    {
+      "TABLE_NAME": "sales_invoices",
+      "COLUMN_NAME": "vatTotal",
+      "DATA_TYPE": "decimal"
+    },
+    {
+      "TABLE_NAME": "sales_invoices",
+      "COLUMN_NAME": "departmentTagId",
+      "DATA_TYPE": "int"
+    },
+    {
+      "TABLE_NAME": "sales_invoices",
+      "COLUMN_NAME": "invoiceUUID",
+      "DATA_TYPE": "varchar"
+    },
+    {
+      "TABLE_NAME": "sales_invoices",
+      "COLUMN_NAME": "invoiceHash",
+      "DATA_TYPE": "varchar"
+    },
+    {
+      "TABLE_NAME": "sales_invoices",
+      "COLUMN_NAME": "previousHash",
+      "DATA_TYPE": "varchar"
+    },
+    {
+      "TABLE_NAME": "sales_invoices",
+      "COLUMN_NAME": "qrCode",
+      "DATA_TYPE": "text"
+    },
+    {
+      "TABLE_NAME": "sales_invoices",
+      "COLUMN_NAME": "vatOutputAmount",
+      "DATA_TYPE": "decimal"
+    },
+    {
+      "TABLE_NAME": "sales_invoices",
+      "COLUMN_NAME": "vatExemptAmount",
+      "DATA_TYPE": "decimal"
+    },
+    {
+      "TABLE_NAME": "sales_invoices",
+      "COLUMN_NAME": "vatZeroAmount",
+      "DATA_TYPE": "decimal"
+    },
+    {
+      "TABLE_NAME": "sales_invoices",
+      "COLUMN_NAME": "vatOutOfScopeAmt",
+      "DATA_TYPE": "decimal"
+    },
+    {
+      "TABLE_NAME": "sales_invoices",
+      "COLUMN_NAME": "hashGeneratedAt",
+      "DATA_TYPE": "datetime"
+    },
+    {
+      "TABLE_NAME": "sales_invoices",
+      "COLUMN_NAME": "sellerName",
+      "DATA_TYPE": "varchar"
+    },
+    {
+      "TABLE_NAME": "sales_invoices",
+      "COLUMN_NAME": "sellerVatNumber",
+      "DATA_TYPE": "varchar"
+    }
+  ],
+  "messages": [],
+  "stdout": "TABLE_NAME\tCOLUMN_NAME\tDATA_TYPE\nsales_invoice_lines\tid\tint\nsales_invoice_lines\tinvoiceId\tint\nsales_invoice_lines\tproductId\tint\nsales_invoice_lines\tquantity\tdecimal\nsales_invoice_lines\tunitPrice\tdecimal\nsales_invoice_lines\tcostPrice\tdecimal\nsales_invoice_lines\tdiscountPercent\tdecimal\nsales_invoice_lines\tdiscountAmount\tdecimal\nsales_invoice_lines\ttaxRate\tdecimal\nsales_invoice_lines\ttaxAmount\tdecimal\nsales_invoice_lines\tlineTotal\tdecimal\nsales_invoice_lines\tnotes\ttext\nsales_invoice_lines\tis_bundle_line\ttinyint\nsales_invoice_lines\tbundle_cost_snapshot\tdecimal\nsales_invoice_lines\tcostSnapshot\tdecimal\nsales_invoice_lines\tdepartmentTagId\tint\nsales_invoice_lines\tunit_id\tint\nsales_invoice_lines\tunit_name\tvarchar\nsales_invoice_lines\tunit_conversion_ratio\tint\nsales_invoice_lines\tvatType\tenum\nsales_invoice_lines\tvatAmount\tdecimal\nsales_invoice_lines\tvatRate\tdecimal\nsales_invoice_lines\tnetAmount\tdecimal\nsales_invoices\tid\tint\nsales_invoices\tbranchId\tint\nsales_invoices\tinvoiceNumber\tvarchar\nsales_invoices\ttype\tenum\nsales_invoices\tinvoice_category\tenum\nsales_invoices\tcustomerId\tint\nsales_invoices\twarehouseId\tint\nsales_invoices\tsalesRepId\tint\nsales_invoices\tinvoiceDate\ttimestamp\nsales_invoices\tdueDate\ttimestamp\nsales_invoices\tsubtotal\tdecimal\nsales_invoices\tdiscountAmount\tdecimal\nsales_invoices\tdiscountPercent\tdecimal\nsales_invoices\ttaxAmount\tdecimal\nsales_invoices\ttotalAmount\tdecimal\nsales_invoices\tpaidAmount\tdecimal\nsales_invoices\tremainingAmount\tdecimal\nsales_invoices\tstatus\tenum\nsales_invoices\tpaymentMethod\tenum\nsales_invoices\tnotes\ttext\nsales_invoices\toriginalInvoiceId\tint\nsales_invoices\treturnReason\ttext\nsales_invoices\tcreatedBy\tint\nsales_invoices\tpostedBy\tint\nsales_invoices\tpostedAt\ttimestamp\nsales_invoices\tcreatedAt\ttimestamp\nsales_invoices\tupdatedAt\ttimestamp\nsales_invoices\tgrossProfitSnapshot\tdecimal\nsales_invoices\tvatTotal\tdecimal\nsales_invoices\tdepartmentTagId\tint\nsales_invoices\tinvoiceUUID\tvarchar\nsales_invoices\tinvoiceHash\tvarchar\nsales_invoices\tpreviousHash\tvarchar\nsales_invoices\tqrCode\ttext\nsales_invoices\tvatOutputAmount\tdecimal\nsales_invoices\tvatExemptAmount\tdecimal\nsales_invoices\tvatZeroAmount\tdecimal\nsales_invoices\tvatOutOfScopeAmt\tdecimal\nsales_invoices\thashGeneratedAt\tdatetime\nsales_invoices\tsellerName\tvarchar\nsales_invoices\tsellerVatNumber\tvarchar\n",
+  "stderr": "",
+  "execution_time_ms": 1578
+}

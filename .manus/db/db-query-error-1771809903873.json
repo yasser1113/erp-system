@@ -1,0 +1,8 @@
+{
+  "query": "SELECT id, code, name, subType FROM accounts WHERE code = '1106' OR subType = 'vat_input' OR name LIKE '%مدخلات%' OR name LIKE '%VAT Input%' LIMIT 5;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2PycjwW7GD79x1J.8c9090fbfda7 --database 2xTEGQFh4ZKLnBVdqGiAks --execute SELECT id, code, name, subType FROM accounts WHERE code = '1106' OR subType = 'vat_input' OR name LIKE '%مدخلات%' OR name LIKE '%VAT Input%' LIMIT 5;",
+  "returncode": 1,
+  "logs": [
+    "ERROR 1054 (42S22) at line 1: Unknown column 'name' in 'where clause'"
+  ]
+}

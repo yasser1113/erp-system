@@ -1,0 +1,13 @@
+{
+  "query": "\n-- Check if isActive column exists\nSELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS \nWHERE TABLE_NAME = 'users' AND COLUMN_NAME = 'isActive'\nAND TABLE_SCHEMA = DATABASE();\n",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2PycjwW7GD79x1J.8c9090fbfda7 --database 2xTEGQFh4ZKLnBVdqGiAks --execute \n-- Check if isActive column exists\nSELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS \nWHERE TABLE_NAME = 'users' AND COLUMN_NAME = 'isActive'\nAND TABLE_SCHEMA = DATABASE();\n",
+  "rows": [
+    {
+      "COLUMN_NAME": "isActive"
+    }
+  ],
+  "messages": [],
+  "stdout": "COLUMN_NAME\nisActive\n",
+  "stderr": "",
+  "execution_time_ms": 1603
+}

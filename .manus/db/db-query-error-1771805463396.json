@@ -1,0 +1,8 @@
+{
+  "query": "\nSELECT p.id, p.code, p.nameAr, p.retail_price, p.wholesale_price,\n       pu.id as unit_id, pu.unit_name, pu.conversion_ratio, pu.barcode,\n       pu.retail_price as unit_retail, pu.wholesale_price as unit_wholesale,\n       pu.is_base_unit, pu.is_default_sales\nFROM products p\nJOIN product_units pu ON p.id = pu.product_id\nWHERE p.code = 'PP-PROOF-006'\nORDER BY pu.is_base_unit DESC, pu.id;\n",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2PycjwW7GD79x1J.8c9090fbfda7 --database 2xTEGQFh4ZKLnBVdqGiAks --execute \nSELECT p.id, p.code, p.nameAr, p.retail_price, p.wholesale_price,\n       pu.id as unit_id, pu.unit_name, pu.conversion_ratio, pu.barcode,\n       pu.retail_price as unit_retail, pu.wholesale_price as unit_wholesale,\n       pu.is_base_unit, pu.is_default_sales\nFROM products p\nJOIN product_units pu ON p.id = pu.product_id\nWHERE p.code = 'PP-PROOF-006'\nORDER BY pu.is_base_unit DESC, pu.id;\n",
+  "returncode": 1,
+  "logs": [
+    "ERROR 1054 (42S22) at line 2: Unknown column 'p.retail_price' in 'field list'"
+  ]
+}

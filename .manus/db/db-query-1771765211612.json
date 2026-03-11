@@ -1,0 +1,194 @@
+{
+  "query": "SHOW COLUMNS FROM sales_invoice_lines;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2PycjwW7GD79x1J.8c9090fbfda7 --database 2xTEGQFh4ZKLnBVdqGiAks --execute SHOW COLUMNS FROM sales_invoice_lines;",
+  "rows": [
+    {
+      "Field": "id",
+      "Type": "int",
+      "Null": "NO",
+      "Key": "PRI",
+      "Default": "NULL",
+      "Extra": "auto_increment"
+    },
+    {
+      "Field": "invoiceId",
+      "Type": "int",
+      "Null": "NO",
+      "Key": "MUL",
+      "Default": "NULL",
+      "Extra": ""
+    },
+    {
+      "Field": "productId",
+      "Type": "int",
+      "Null": "NO",
+      "Key": "MUL",
+      "Default": "NULL",
+      "Extra": ""
+    },
+    {
+      "Field": "quantity",
+      "Type": "decimal(15,4)",
+      "Null": "NO",
+      "Key": "",
+      "Default": "NULL",
+      "Extra": ""
+    },
+    {
+      "Field": "unitPrice",
+      "Type": "decimal(15,4)",
+      "Null": "NO",
+      "Key": "",
+      "Default": "NULL",
+      "Extra": ""
+    },
+    {
+      "Field": "costPrice",
+      "Type": "decimal(15,4)",
+      "Null": "YES",
+      "Key": "",
+      "Default": "0",
+      "Extra": ""
+    },
+    {
+      "Field": "discountPercent",
+      "Type": "decimal(5,2)",
+      "Null": "YES",
+      "Key": "",
+      "Default": "0",
+      "Extra": ""
+    },
+    {
+      "Field": "discountAmount",
+      "Type": "decimal(15,4)",
+      "Null": "YES",
+      "Key": "",
+      "Default": "0",
+      "Extra": ""
+    },
+    {
+      "Field": "taxRate",
+      "Type": "decimal(5,2)",
+      "Null": "YES",
+      "Key": "",
+      "Default": "15.00",
+      "Extra": ""
+    },
+    {
+      "Field": "taxAmount",
+      "Type": "decimal(15,4)",
+      "Null": "YES",
+      "Key": "",
+      "Default": "0",
+      "Extra": ""
+    },
+    {
+      "Field": "lineTotal",
+      "Type": "decimal(15,4)",
+      "Null": "NO",
+      "Key": "",
+      "Default": "NULL",
+      "Extra": ""
+    },
+    {
+      "Field": "notes",
+      "Type": "text",
+      "Null": "YES",
+      "Key": "",
+      "Default": "NULL",
+      "Extra": ""
+    },
+    {
+      "Field": "is_bundle_line",
+      "Type": "tinyint(1)",
+      "Null": "YES",
+      "Key": "",
+      "Default": "0",
+      "Extra": ""
+    },
+    {
+      "Field": "bundle_cost_snapshot",
+      "Type": "decimal(15,4)",
+      "Null": "YES",
+      "Key": "",
+      "Default": "0",
+      "Extra": ""
+    },
+    {
+      "Field": "costSnapshot",
+      "Type": "decimal(15,6)",
+      "Null": "YES",
+      "Key": "",
+      "Default": "0",
+      "Extra": ""
+    },
+    {
+      "Field": "departmentTagId",
+      "Type": "int",
+      "Null": "YES",
+      "Key": "",
+      "Default": "NULL",
+      "Extra": ""
+    },
+    {
+      "Field": "unit_id",
+      "Type": "int",
+      "Null": "YES",
+      "Key": "",
+      "Default": "NULL",
+      "Extra": ""
+    },
+    {
+      "Field": "unit_name",
+      "Type": "varchar(100)",
+      "Null": "YES",
+      "Key": "",
+      "Default": "NULL",
+      "Extra": ""
+    },
+    {
+      "Field": "unit_conversion_ratio",
+      "Type": "int",
+      "Null": "YES",
+      "Key": "",
+      "Default": "1",
+      "Extra": ""
+    },
+    {
+      "Field": "vatType",
+      "Type": "enum('standard','zero','exempt','out_of_scope')",
+      "Null": "NO",
+      "Key": "",
+      "Default": "standard",
+      "Extra": ""
+    },
+    {
+      "Field": "vatAmount",
+      "Type": "decimal(15,4)",
+      "Null": "NO",
+      "Key": "",
+      "Default": "0",
+      "Extra": ""
+    },
+    {
+      "Field": "vatRate",
+      "Type": "decimal(5,2)",
+      "Null": "NO",
+      "Key": "",
+      "Default": "15.00",
+      "Extra": ""
+    },
+    {
+      "Field": "netAmount",
+      "Type": "decimal(15,4)",
+      "Null": "NO",
+      "Key": "",
+      "Default": "0",
+      "Extra": ""
+    }
+  ],
+  "messages": [],
+  "stdout": "Field\tType\tNull\tKey\tDefault\tExtra\nid\tint\tNO\tPRI\tNULL\tauto_increment\ninvoiceId\tint\tNO\tMUL\tNULL\t\nproductId\tint\tNO\tMUL\tNULL\t\nquantity\tdecimal(15,4)\tNO\t\tNULL\t\nunitPrice\tdecimal(15,4)\tNO\t\tNULL\t\ncostPrice\tdecimal(15,4)\tYES\t\t0\t\ndiscountPercent\tdecimal(5,2)\tYES\t\t0\t\ndiscountAmount\tdecimal(15,4)\tYES\t\t0\t\ntaxRate\tdecimal(5,2)\tYES\t\t15.00\t\ntaxAmount\tdecimal(15,4)\tYES\t\t0\t\nlineTotal\tdecimal(15,4)\tNO\t\tNULL\t\nnotes\ttext\tYES\t\tNULL\t\nis_bundle_line\ttinyint(1)\tYES\t\t0\t\nbundle_cost_snapshot\tdecimal(15,4)\tYES\t\t0\t\ncostSnapshot\tdecimal(15,6)\tYES\t\t0\t\ndepartmentTagId\tint\tYES\t\tNULL\t\nunit_id\tint\tYES\t\tNULL\t\nunit_name\tvarchar(100)\tYES\t\tNULL\t\nunit_conversion_ratio\tint\tYES\t\t1\t\nvatType\tenum('standard','zero','exempt','out_of_scope')\tNO\t\tstandard\t\nvatAmount\tdecimal(15,4)\tNO\t\t0\t\nvatRate\tdecimal(5,2)\tNO\t\t15.00\t\nnetAmount\tdecimal(15,4)\tNO\t\t0\t\n",
+  "stderr": "",
+  "execution_time_ms": 2980
+}

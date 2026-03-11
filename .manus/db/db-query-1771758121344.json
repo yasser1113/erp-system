@@ -1,0 +1,9 @@
+{
+  "query": "INSERT IGNORE INTO settings (`key`, `value`, `label`, `category`) VALUES\n('enable_multi_warehouse_ui', 'false', 'تفعيل واجهة المستودعات المتعددة', 'inventory'),\n('default_warehouse_id', '1', 'المستودع الافتراضي', 'inventory'),\n('allow_negative_stock', 'false', 'السماح بالمخزون السالب', 'inventory'),\n('require_count_reason', 'true', 'إلزامية سبب الفروقات في الجرد', 'inventory');",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2PycjwW7GD79x1J.8c9090fbfda7 --database 2xTEGQFh4ZKLnBVdqGiAks --execute INSERT IGNORE INTO settings (`key`, `value`, `label`, `category`) VALUES\n('enable_multi_warehouse_ui', 'false', 'تفعيل واجهة المستودعات المتعددة', 'inventory'),\n('default_warehouse_id', '1', 'المستودع الافتراضي', 'inventory'),\n('allow_negative_stock', 'false', 'السماح بالمخزون السالب', 'inventory'),\n('require_count_reason', 'true', 'إلزامية سبب الفروقات في الجرد', 'inventory');",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 1653
+}

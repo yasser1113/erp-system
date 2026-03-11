@@ -1,0 +1,16 @@
+{
+  "query": "SELECT COLUMN_NAME, COLUMN_TYPE, IS_NULLABLE, COLUMN_DEFAULT \nFROM INFORMATION_SCHEMA.COLUMNS \nWHERE TABLE_NAME = 'customers' \nAND TABLE_SCHEMA = DATABASE()\nAND COLUMN_NAME IN ('customer_type', 'type', 'pricing_type', 'credit_limit', 'credit_days')\nORDER BY COLUMN_NAME;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2PycjwW7GD79x1J.8c9090fbfda7 --database 2xTEGQFh4ZKLnBVdqGiAks --execute SELECT COLUMN_NAME, COLUMN_TYPE, IS_NULLABLE, COLUMN_DEFAULT \nFROM INFORMATION_SCHEMA.COLUMNS \nWHERE TABLE_NAME = 'customers' \nAND TABLE_SCHEMA = DATABASE()\nAND COLUMN_NAME IN ('customer_type', 'type', 'pricing_type', 'credit_limit', 'credit_days')\nORDER BY COLUMN_NAME;",
+  "rows": [
+    {
+      "COLUMN_NAME": "customer_type",
+      "COLUMN_TYPE": "enum('retail','wholesale')",
+      "IS_NULLABLE": "NO",
+      "COLUMN_DEFAULT": "retail"
+    }
+  ],
+  "messages": [],
+  "stdout": "COLUMN_NAME\tCOLUMN_TYPE\tIS_NULLABLE\tCOLUMN_DEFAULT\ncustomer_type\tenum('retail','wholesale')\tNO\tretail\n",
+  "stderr": "",
+  "execution_time_ms": 1682
+}

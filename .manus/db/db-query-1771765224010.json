@@ -1,0 +1,90 @@
+{
+  "query": "SELECT TABLE_NAME, COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME IN ('sales_invoice_lines', 'sales_invoices') AND COLUMN_NAME LIKE '%cost%' OR COLUMN_NAME LIKE '%department%' OR COLUMN_NAME LIKE '%snapshot%' OR COLUMN_NAME LIKE '%profit%' ORDER BY TABLE_NAME, ORDINAL_POSITION;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2PycjwW7GD79x1J.8c9090fbfda7 --database 2xTEGQFh4ZKLnBVdqGiAks --execute SELECT TABLE_NAME, COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME IN ('sales_invoice_lines', 'sales_invoices') AND COLUMN_NAME LIKE '%cost%' OR COLUMN_NAME LIKE '%department%' OR COLUMN_NAME LIKE '%snapshot%' OR COLUMN_NAME LIKE '%profit%' ORDER BY TABLE_NAME, ORDINAL_POSITION;",
+  "rows": [
+    {
+      "TABLE_NAME": "customers",
+      "COLUMN_NAME": "departmentId"
+    },
+    {
+      "TABLE_NAME": "dashboard_kpi_snapshot",
+      "COLUMN_NAME": "profit_this_month"
+    },
+    {
+      "TABLE_NAME": "dashboard_kpi_snapshot",
+      "COLUMN_NAME": "profit_margin_pct"
+    },
+    {
+      "TABLE_NAME": "department_summary",
+      "COLUMN_NAME": "departmentTagId"
+    },
+    {
+      "TABLE_NAME": "monthly_sales_summary",
+      "COLUMN_NAME": "gross_profit"
+    },
+    {
+      "TABLE_NAME": "product_profit_summary",
+      "COLUMN_NAME": "gross_profit"
+    },
+    {
+      "TABLE_NAME": "product_profit_summary",
+      "COLUMN_NAME": "profit_margin"
+    },
+    {
+      "TABLE_NAME": "profit_by_costcenter_summary",
+      "COLUMN_NAME": "gross_profit"
+    },
+    {
+      "TABLE_NAME": "profit_by_customer_summary",
+      "COLUMN_NAME": "gross_profit"
+    },
+    {
+      "TABLE_NAME": "profit_by_item_summary",
+      "COLUMN_NAME": "gross_profit"
+    },
+    {
+      "TABLE_NAME": "profit_by_period_summary",
+      "COLUMN_NAME": "gross_profit"
+    },
+    {
+      "TABLE_NAME": "profit_by_salesrep_summary",
+      "COLUMN_NAME": "gross_profit"
+    },
+    {
+      "TABLE_NAME": "profit_line_facts",
+      "COLUMN_NAME": "department_tag_id"
+    },
+    {
+      "TABLE_NAME": "profit_line_facts",
+      "COLUMN_NAME": "department_tag_name"
+    },
+    {
+      "TABLE_NAME": "profit_line_facts",
+      "COLUMN_NAME": "gross_profit"
+    },
+    {
+      "TABLE_NAME": "sales_invoice_lines",
+      "COLUMN_NAME": "costPrice"
+    },
+    {
+      "TABLE_NAME": "sales_invoice_lines",
+      "COLUMN_NAME": "bundle_cost_snapshot"
+    },
+    {
+      "TABLE_NAME": "sales_invoice_lines",
+      "COLUMN_NAME": "costSnapshot"
+    },
+    {
+      "TABLE_NAME": "sales_invoice_lines",
+      "COLUMN_NAME": "departmentTagId"
+    },
+    {
+      "TABLE_NAME": "sales_invoices",
+      "COLUMN_NAME": "departmentTagId"
+    }
+  ],
+  "messages": [],
+  "stdout": "TABLE_NAME\tCOLUMN_NAME\ncustomers\tdepartmentId\ndashboard_kpi_snapshot\tprofit_this_month\ndashboard_kpi_snapshot\tprofit_margin_pct\ndepartment_summary\tdepartmentTagId\nmonthly_sales_summary\tgross_profit\nproduct_profit_summary\tgross_profit\nproduct_profit_summary\tprofit_margin\nprofit_by_costcenter_summary\tgross_profit\nprofit_by_customer_summary\tgross_profit\nprofit_by_item_summary\tgross_profit\nprofit_by_period_summary\tgross_profit\nprofit_by_salesrep_summary\tgross_profit\nprofit_line_facts\tdepartment_tag_id\nprofit_line_facts\tdepartment_tag_name\nprofit_line_facts\tgross_profit\nsales_invoice_lines\tcostPrice\nsales_invoice_lines\tbundle_cost_snapshot\nsales_invoice_lines\tcostSnapshot\nsales_invoice_lines\tdepartmentTagId\nsales_invoices\tdepartmentTagId\n",
+  "stderr": "",
+  "execution_time_ms": 1879
+}

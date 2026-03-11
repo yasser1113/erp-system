@@ -1,0 +1,9 @@
+{
+  "query": "\n-- Recalculate sales invoice totals from their lines\nUPDATE sales_invoices si\nSET totalAmount = (\n  SELECT COALESCE(SUM(lineTotal), 0)\n  FROM sales_invoice_lines sil\n  WHERE sil.invoiceId = si.id\n)\nWHERE EXISTS (\n  SELECT 1 FROM sales_invoice_lines sil WHERE sil.invoiceId = si.id\n);\n",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2PycjwW7GD79x1J.8c9090fbfda7 --database 2xTEGQFh4ZKLnBVdqGiAks --execute \n-- Recalculate sales invoice totals from their lines\nUPDATE sales_invoices si\nSET totalAmount = (\n  SELECT COALESCE(SUM(lineTotal), 0)\n  FROM sales_invoice_lines sil\n  WHERE sil.invoiceId = si.id\n)\nWHERE EXISTS (\n  SELECT 1 FROM sales_invoice_lines sil WHERE sil.invoiceId = si.id\n);\n",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 1604
+}

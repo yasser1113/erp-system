@@ -1,0 +1,16 @@
+{
+  "query": "SELECT id, code, nameAr, subType FROM accounts WHERE subType = 'vat_input';",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2PycjwW7GD79x1J.8c9090fbfda7 --database 2xTEGQFh4ZKLnBVdqGiAks --execute SELECT id, code, nameAr, subType FROM accounts WHERE subType = 'vat_input';",
+  "rows": [
+    {
+      "id": "90007",
+      "code": "1106",
+      "nameAr": "ضريبة القيمة المضافة - مدخلات",
+      "subType": "vat_input"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tcode\tnameAr\tsubType\n90007\t1106\tضريبة القيمة المضافة - مدخلات\tvat_input\n",
+  "stderr": "",
+  "execution_time_ms": 1520
+}

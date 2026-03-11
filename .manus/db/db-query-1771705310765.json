@@ -1,0 +1,115 @@
+{
+  "query": "SHOW TABLES;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2PycjwW7GD79x1J.8c9090fbfda7 --database 2xTEGQFh4ZKLnBVdqGiAks --execute SHOW TABLES;",
+  "rows": [
+    {
+      "Tables_in_2xTEGQFh4ZKLnBVdqGiAks": "__drizzle_migrations"
+    },
+    {
+      "Tables_in_2xTEGQFh4ZKLnBVdqGiAks": "accounts"
+    },
+    {
+      "Tables_in_2xTEGQFh4ZKLnBVdqGiAks": "approval_requests"
+    },
+    {
+      "Tables_in_2xTEGQFh4ZKLnBVdqGiAks": "audit_logs"
+    },
+    {
+      "Tables_in_2xTEGQFh4ZKLnBVdqGiAks": "categories"
+    },
+    {
+      "Tables_in_2xTEGQFh4ZKLnBVdqGiAks": "commission_records"
+    },
+    {
+      "Tables_in_2xTEGQFh4ZKLnBVdqGiAks": "customers"
+    },
+    {
+      "Tables_in_2xTEGQFh4ZKLnBVdqGiAks": "department_summary"
+    },
+    {
+      "Tables_in_2xTEGQFh4ZKLnBVdqGiAks": "department_tags"
+    },
+    {
+      "Tables_in_2xTEGQFh4ZKLnBVdqGiAks": "disposal_note_lines"
+    },
+    {
+      "Tables_in_2xTEGQFh4ZKLnBVdqGiAks": "disposal_notes"
+    },
+    {
+      "Tables_in_2xTEGQFh4ZKLnBVdqGiAks": "expenses"
+    },
+    {
+      "Tables_in_2xTEGQFh4ZKLnBVdqGiAks": "inventory"
+    },
+    {
+      "Tables_in_2xTEGQFh4ZKLnBVdqGiAks": "inventory_movements"
+    },
+    {
+      "Tables_in_2xTEGQFh4ZKLnBVdqGiAks": "journal_entries"
+    },
+    {
+      "Tables_in_2xTEGQFh4ZKLnBVdqGiAks": "journal_entry_lines"
+    },
+    {
+      "Tables_in_2xTEGQFh4ZKLnBVdqGiAks": "notifications"
+    },
+    {
+      "Tables_in_2xTEGQFh4ZKLnBVdqGiAks": "payment_allocations"
+    },
+    {
+      "Tables_in_2xTEGQFh4ZKLnBVdqGiAks": "payments"
+    },
+    {
+      "Tables_in_2xTEGQFh4ZKLnBVdqGiAks": "price_list_items"
+    },
+    {
+      "Tables_in_2xTEGQFh4ZKLnBVdqGiAks": "price_lists"
+    },
+    {
+      "Tables_in_2xTEGQFh4ZKLnBVdqGiAks": "products"
+    },
+    {
+      "Tables_in_2xTEGQFh4ZKLnBVdqGiAks": "purchase_invoice_lines"
+    },
+    {
+      "Tables_in_2xTEGQFh4ZKLnBVdqGiAks": "purchase_invoices"
+    },
+    {
+      "Tables_in_2xTEGQFh4ZKLnBVdqGiAks": "sales_invoice_lines"
+    },
+    {
+      "Tables_in_2xTEGQFh4ZKLnBVdqGiAks": "sales_invoices"
+    },
+    {
+      "Tables_in_2xTEGQFh4ZKLnBVdqGiAks": "sales_reps"
+    },
+    {
+      "Tables_in_2xTEGQFh4ZKLnBVdqGiAks": "sales_summary_daily"
+    },
+    {
+      "Tables_in_2xTEGQFh4ZKLnBVdqGiAks": "settings"
+    },
+    {
+      "Tables_in_2xTEGQFh4ZKLnBVdqGiAks": "suppliers"
+    },
+    {
+      "Tables_in_2xTEGQFh4ZKLnBVdqGiAks": "system_settings"
+    },
+    {
+      "Tables_in_2xTEGQFh4ZKLnBVdqGiAks": "units"
+    },
+    {
+      "Tables_in_2xTEGQFh4ZKLnBVdqGiAks": "users"
+    },
+    {
+      "Tables_in_2xTEGQFh4ZKLnBVdqGiAks": "warehouses"
+    },
+    {
+      "Tables_in_2xTEGQFh4ZKLnBVdqGiAks": "zatca_queue"
+    }
+  ],
+  "messages": [],
+  "stdout": "Tables_in_2xTEGQFh4ZKLnBVdqGiAks\n__drizzle_migrations\naccounts\napproval_requests\naudit_logs\ncategories\ncommission_records\ncustomers\ndepartment_summary\ndepartment_tags\ndisposal_note_lines\ndisposal_notes\nexpenses\ninventory\ninventory_movements\njournal_entries\njournal_entry_lines\nnotifications\npayment_allocations\npayments\nprice_list_items\nprice_lists\nproducts\npurchase_invoice_lines\npurchase_invoices\nsales_invoice_lines\nsales_invoices\nsales_reps\nsales_summary_daily\nsettings\nsuppliers\nsystem_settings\nunits\nusers\nwarehouses\nzatca_queue\n",
+  "stderr": "",
+  "execution_time_ms": 1536
+}

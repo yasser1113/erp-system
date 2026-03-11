@@ -1,0 +1,426 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+:root {
+  --primary: oklch(0.42 0.15 250);
+  --primary-foreground: oklch(0.98 0.002 240);
+  --sidebar-primary: oklch(0.55 0.18 250);
+  --sidebar-primary-foreground: oklch(0.98 0 0);
+  --sidebar: oklch(0.18 0.04 250);
+  --sidebar-foreground: oklch(0.92 0.01 240);
+  --sidebar-accent: oklch(0.25 0.05 250);
+  --sidebar-accent-foreground: oklch(0.92 0.01 240);
+  --sidebar-border: oklch(0.28 0.04 250);
+  --chart-1: var(--color-blue-300);
+  --chart-2: var(--color-blue-500);
+  --chart-3: var(--color-blue-600);
+  --chart-4: var(--color-blue-700);
+  --chart-5: var(--color-blue-800);
+  --radius: 0.5rem;
+  --background: oklch(0.98 0.002 240);
+  --foreground: oklch(0.235 0.015 65);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.235 0.015 65);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.235 0.015 65);
+  --secondary: oklch(0.98 0.001 286.375);
+  --secondary-foreground: oklch(0.4 0.015 65);
+  --muted: oklch(0.967 0.001 286.375);
+  --muted-foreground: oklch(0.552 0.016 285.938);
+  --accent: oklch(0.967 0.001 286.375);
+  --accent-foreground: oklch(0.141 0.005 285.823);
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.985 0 0);
+  --border: oklch(0.92 0.004 286.32);
+  --input: oklch(0.92 0.004 286.32);
+  --ring: oklch(0.623 0.214 259.815);
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.235 0.015 65);
+  --sidebar-accent: oklch(0.967 0.001 286.375);
+  --sidebar-accent-foreground: oklch(0.141 0.005 285.823);
+  --sidebar-border: oklch(0.92 0.004 286.32);
+  --sidebar-ring: oklch(0.623 0.214 259.815);
+}
+
+.dark {
+  --primary: var(--color-blue-700);
+  --primary-foreground: var(--color-blue-50);
+  --sidebar-primary: var(--color-blue-500);
+  --sidebar-primary-foreground: var(--color-blue-50);
+  --background: oklch(0.141 0.005 285.823);
+  --foreground: oklch(0.85 0.005 65);
+  --card: oklch(0.21 0.006 285.885);
+  --card-foreground: oklch(0.85 0.005 65);
+  --popover: oklch(0.21 0.006 285.885);
+  --popover-foreground: oklch(0.85 0.005 65);
+  --secondary: oklch(0.24 0.006 286.033);
+  --secondary-foreground: oklch(0.7 0.005 65);
+  --muted: oklch(0.274 0.006 286.033);
+  --muted-foreground: oklch(0.705 0.015 286.067);
+  --accent: oklch(0.274 0.006 286.033);
+  --accent-foreground:  oklch(0.92 0.005 65);
+  --destructive: oklch(0.704 0.191 22.216);
+  --destructive-foreground: oklch(0.985 0 0);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.488 0.243 264.376);
+  --chart-1: var(--color-blue-300);
+  --chart-2: var(--color-blue-500);
+  --chart-3: var(--color-blue-600);
+  --chart-4: var(--color-blue-700);
+  --chart-5: var(--color-blue-800);
+  --sidebar: oklch(0.21 0.006 285.885);
+  --sidebar-foreground: oklch(0.85 0.005 65);
+  --sidebar-accent: oklch(0.274 0.006 286.033);
+  --sidebar-accent-foreground:  oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.488 0.243 264.376);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    direction: rtl;
+    font-family: 'Cairo', 'Tajawal', system-ui, sans-serif;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-family: 'Cairo', 'Tajawal', system-ui, sans-serif;
+    direction: rtl;
+    text-align: right;
+  }
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [type="button"]:not(:disabled),
+  [type="submit"]:not(:disabled),
+  [type="reset"]:not(:disabled),
+  a[href],
+  select:not(:disabled),
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled) {
+    @apply cursor-pointer;
+  }
+  /* Force LTR for numeric inputs to prevent Arabic/English digit mixing in RTL layout */
+  input[type="number"],
+  input[type="tel"] {
+    direction: ltr;
+    text-align: right;
+    unicode-bidi: plaintext;
+  }
+}
+
+@layer components {
+  /**
+   * Custom container utility that centers content and adds responsive padding.
+   *
+   * This overrides Tailwind's default container behavior to:
+   * - Auto-center content (mx-auto)
+   * - Add responsive horizontal padding
+   * - Set max-width for large screens
+   *
+   * Usage: <div className="container">...</div>
+   *
+   * For custom widths, use max-w-* utilities directly:
+   * <div className="max-w-6xl mx-auto px-4">...</div>
+   */
+  .container {
+    width: 100%;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  /* ERP Status Badges */
+  .badge-success { @apply bg-green-100 text-green-800; }
+  .badge-warning { @apply bg-yellow-100 text-yellow-800; }
+  .badge-danger { @apply bg-red-100 text-red-800; }
+  .badge-info { @apply bg-blue-100 text-blue-800; }
+  .number-ar { font-variant-numeric: tabular-nums; direction: ltr; display: inline-block; }
+
+  .flex {
+    min-height: 0;
+    min-width: 0;
+  }
+
+  @media (min-width: 640px) {
+    .container {
+      padding-left: 1.5rem; /* 24px - tablet padding */
+      padding-right: 1.5rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .container {
+      padding-left: 2rem; /* 32px - desktop padding */
+      padding-right: 2rem;
+      max-width: 1280px; /* Standard content width */
+    }
+  }
+}
+/* ══════════════════════════════════════════════════════════════════════════
+   ACCOUNTANT MODE (.acct-mode) — Full Desktop ERP Visual Override
+   Scope: SalesCreate root wrapper only (class="acct-mode")
+   Rules: UI-only, no logic/schema/router changes
+══════════════════════════════════════════════════════════════════════════ */
+
+/* ── 1. Root container ─────────────────────────────────────────────────── */
+.acct-mode {
+  background: #FFFFFF !important;
+  color: #000000 !important;
+}
+
+/* ── 2. Toolbar ────────────────────────────────────────────────────────── */
+.acct-mode > div:first-child {
+  background: #F0F0F0 !important;
+  border-bottom: 2px solid #8F8F8F !important;
+}
+
+/* ── 3. Header row — inline label + field style ────────────────────────── */
+.acct-mode .acct-header {
+  background: #F5F5F5 !important;
+  border-bottom: 2px solid #8F8F8F !important;
+  /* padding removed — erp-block handles its own padding */
+}
+
+/* Header labels */
+.acct-mode .acct-label {
+  font-size: 14px !important;
+  font-weight: 800 !important;
+  color: #000000 !important;
+  white-space: nowrap;
+}
+
+/* Header inputs & selects */
+.acct-mode .acct-field input,
+.acct-mode .acct-field [data-slot="select-trigger"],
+.acct-mode .acct-field button[role="combobox"] {
+  height: 38px !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  color: #000000 !important;
+  background: #FFFFFF !important;
+  border: 1px solid #8F8F8F !important;
+  border-radius: 4px !important;
+  padding-inline: 10px !important;
+}
+
+/* Customer field — yellow highlight */
+.acct-mode .acct-field-customer input,
+.acct-mode .acct-field-customer [data-slot="select-trigger"] {
+  background: #FFFBEA !important;
+}
+
+/* Focus ring */
+.acct-mode .acct-field input:focus,
+.acct-mode .acct-field [data-slot="select-trigger"]:focus {
+  outline: 2px solid #000000 !important;
+  outline-offset: 1px !important;
+}
+
+/* ── 4. Grid / Table ───────────────────────────────────────────────────── */
+.acct-mode table {
+  border: 1px solid #B5B5B5 !important;
+  border-collapse: collapse !important;
+}
+
+/* Table header */
+.acct-mode thead tr {
+  background: #F0F0F0 !important;
+}
+
+.acct-mode thead th {
+  font-size: 14px !important;
+  font-weight: 800 !important;
+  color: #000000 !important;
+  border: 1px solid #B5B5B5 !important;
+  padding: 4px 6px !important;
+  height: 34px !important;
+}
+
+/* Table body rows */
+.acct-mode tbody tr {
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  color: #000000 !important;
+  height: 36px !important;
+}
+
+/* Alternate row tint */
+.acct-mode tbody tr:nth-child(even) {
+  background: #FAFAFA !important;
+}
+
+/* Row separators */
+.acct-mode tbody td {
+  border: 1px solid #D0D0D0 !important;
+  color: #000000 !important;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Remove gray text from all cells */
+.acct-mode tbody td * {
+  color: inherit !important;
+}
+
+/* Active row indicator */
+.acct-mode tbody tr.acct-active-row {
+  border-right: 4px solid var(--primary) !important;
+  background: #F6FBFF !important;
+}
+
+/* ── 5. Cell editors (qty / price / discount / vat) ───────────────────── */
+.acct-mode tbody td input[type="number"],
+.acct-mode tbody td input[type="text"] {
+  height: 36px !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  color: #000000 !important;
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 1px solid #8F8F8F !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  padding-inline: 6px !important;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Active cell yellow highlight */
+.acct-mode tbody td input:focus {
+  background: #FFF7D6 !important;
+  border-bottom: 2px solid #000000 !important;
+  outline: none !important;
+}
+
+/* ── 6. Item search input (SmartSearch) ───────────────────────────────── */
+.acct-mode .acct-search-input input {
+  height: 36px !important;
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  color: #000000 !important;
+  background: #FFFBEA !important;
+  border: 1px solid #8F8F8F !important;
+  border-radius: 4px !important;
+}
+
+/* ── 7. Footer ─────────────────────────────────────────────────────────── */
+.acct-mode .acct-footer {
+  background: #F2F2F2 !important;
+  border-top: 2px solid #8F8F8F !important;
+}
+
+/* Footer labels */
+.acct-mode .acct-footer .acct-total-label {
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  color: #000000 !important;
+}
+
+/* Footer subtotals */
+.acct-mode .acct-footer .acct-total-value {
+  font-size: 15px !important;
+  font-weight: 800 !important;
+  color: #111111 !important;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Footer grand total */
+.acct-mode .acct-footer .acct-grand-total {
+  font-size: 20px !important;
+  font-weight: 900 !important;
+  color: #000000 !important;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Footer inputs */
+.acct-mode .acct-footer input {
+  height: 38px !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  color: #000000 !important;
+  border: 1px solid #8F8F8F !important;
+  border-radius: 4px !important;
+  background: #FFFFFF !important;
+}
+
+/* ── 8. Remove gray text globally under acct-mode ─────────────────────── */
+.acct-mode .text-muted-foreground {
+  color: #444444 !important;
+}
+
+.acct-mode .text-gray-400,
+.acct-mode .text-gray-500 {
+  color: #333333 !important;
+}
+
+/* ERP HEADER 3-Block */
+.erp-header{background:#FAFAFA}
+.erp-header-row1{display:flex;align-items:stretch;border-bottom:1px solid #C8C8C8;min-height:52px}
+.erp-block{display:flex;align-items:center;gap:12px;padding:0 14px;border-left:1px solid #C8C8C8;background:#FAFAFA}
+.erp-block:last-child{border-left:none}
+.erp-block-identity{min-width:260px;flex-shrink:0}
+.erp-block-customer{flex:1;min-width:200px}
+.erp-block-commercial{min-width:340px;flex-shrink:0}
+.erp-field{display:flex;flex-direction:column;gap:1px;flex-shrink:0}
+.erp-label{font-size:11px;font-weight:700;color:#555;line-height:1;white-space:nowrap;letter-spacing:.01em}
+.erp-value{font-size:13px;font-weight:500;color:#111;line-height:1.2;white-space:nowrap}
+.erp-input{height:28px!important;font-size:13px!important;font-weight:500!important;color:#111!important;border:1px solid #B8B8B8!important;border-radius:3px!important;background:#fff!important;padding-inline:6px!important}
+/* SelectTrigger inside erp-block */
+.erp-input[data-slot="select-trigger"]{height:28px!important;min-height:28px!important;padding-inline:6px!important;font-size:13px!important;font-weight:500!important;color:#111!important;border:1px solid #B8B8B8!important;border-radius:3px!important;background:#fff!important;gap:4px!important}
+.erp-input[data-slot="select-trigger"] svg{width:12px!important;height:12px!important;opacity:.6!important}
+.erp-sep{width:1px;height:24px;background:#DCDCDC;flex-shrink:0}
+.erp-badge{display:inline-flex;align-items:center;font-size:11px;font-weight:600;padding:2px 6px;border-radius:3px;border:1px solid currentColor;white-space:nowrap}
+.erp-badge-ok{color:#15803D;background:#F0FDF4;border-color:#86EFAC}
+.erp-badge-danger{color:#DC2626;background:#FEF2F2;border-color:#FCA5A5}
+.erp-badge-warn{color:#B45309;background:#FFFBEB;border-color:#FCD34D}
+.acct-mode .erp-header{background:#F5F5F5!important}
+.acct-mode .erp-block{background:#F5F5F5!important;border-color:#8F8F8F!important}
+.acct-mode .erp-label{font-size:11px!important;font-weight:700!important;color:#333!important}
+.acct-mode .erp-value{font-size:14px!important;font-weight:600!important;color:#000!important}
+.acct-mode .erp-input{height:30px!important;font-size:14px!important;font-weight:600!important;color:#000!important;border:1px solid #8F8F8F!important;border-radius:2px!important;background:#fff!important}
+.acct-mode .erp-input:focus{background:#FFF7D6!important;border-color:#000!important;box-shadow:none!important}
+.acct-mode .erp-sep{background:#8F8F8F!important}
+.acct-mode .erp-header-row1{border-color:#8F8F8F!important}
