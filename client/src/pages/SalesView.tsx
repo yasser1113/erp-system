@@ -1,26 +1,20 @@
 /**
- * SalesView — عرض الفاتورة المرحَّلة (Read-Only)
+ * SalesView — عرض الفاتورة المرحَّلة (Read-Only) — Enterprise Redesign Phase C
  * Route: /sales/:id
  *
- * يعرض تفاصيل الفاتورة كاملةً مع:
- * - Header: رقم، عميل، تاريخ، مستودع، مندوب، نوع دفع
- * - Grid: الأصناف مع الكميات والأسعار والضريبة
- * - Summary: إجمالي + ضريبة + خصم + الصافي
- * - Status Badge: مرحَّلة / مدفوعة / جزئي
- * - أزرار: طباعة، تعديل (F3 → reversal)، رجوع
+ * F4 → Print
+ * F3 → Edit (reversal)
+ * Esc → Back to list
  */
+import { useEffect } from "react";
 import { useParams, useLocation } from "wouter";
 import ERPLayout from "@/components/ERPLayout";
 import { trpc } from "@/lib/trpc";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
-import { toast } from "sonner";
 import {
-  ArrowRight, Printer, Edit3, CheckCircle, Clock, DollarSign,
-  AlertTriangle, Package, User, Building2, Calendar, CreditCard
+  ChevronRight, Printer, Edit3, CheckCircle, Clock, DollarSign,
+  AlertTriangle, Package, User, Building2, Calendar, CreditCard,
+  RotateCcw
 } from "lucide-react";
-import { cn } from "@/lib/utils";
 
 function fmt(v: number | string | null | undefined) {
   const n = Number(v ?? 0);
@@ -39,12 +33,12 @@ function fmtDate(d: string | Date | null | undefined) {
   });
 }
 
-const statusConfig: Record<string, { label: string; variant: "default" | "secondary" | "destructive" | "outline"; icon: React.ReactNode }> = {
-  posted:  { label: "مرحَّلة",  variant: "default",     icon: <CheckCircle className="h-3 w-3" /> },
-  paid:    { label: "مدفوعة",  variant: "default",     icon: <DollarSign className="h-3 w-3" /> },
-  partial: { label: "جزئي",    variant: "secondary",   icon: <Clock className="h-3 w-3" /> },
-  draft:   { label: "مسودة",   variant: "outline",     icon: <Edit3 className="h-3 w-3" /> },
-  void:    { label: "ملغاة",   variant: "destructive", icon: <AlertTriangle className="h-3 w-3" /> },
+const STATUS: Record<string, { label: string; color: string; bg: string; border: string; icon: React.ReactNode }> = {
+  posted:  { label: "مرحَّلة",  color: "#4ade80", bg: "rgba(74,222,128,0.12)",  border: "rgba(74,222,128,0.3)",  icon: <CheckCircle size={11} /> },
+  paid:    { label: "مدفوعة",  color: "#34d399", bg: "rgba(52,211,153,0.12)",   border: "rgba(52,211,153,0.3)",  icon: <DollarSign size={11} /> },
+  partial: { label: "جزئي",    color: "#fbbf24", bg: "rgba(251,191,36,0.12)",   border: "rgba(251,191,36,0.3)",  icon: <Clock size={11} /> },
+  draft:   { label: "مسودة",   color: "#94a3b8", bg: "rgba(148,163,184,0.12)",  border: "rgba(148,163,184,0.3)", icon: <Edit3 size={11} /> },
+  void:    { label: "ملغاة",   color: "#f87171", bg: "rgba(248,113,113,0.12)",  border: "rgba(248,113,113,0.3)", icon: <AlertTriangle size={11} /> },
 };
 
 export default function SalesView() {
@@ -56,11 +50,25 @@ export default function SalesView() {
     enabled: !!invoiceId && !isNaN(invoiceId),
   });
 
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if ((e.target as HTMLElement)?.matches?.("input,textarea,select")) return;
+      if (e.key === "F4") { e.preventDefault(); window.print(); }
+      if (e.key === "Escape") { e.preventDefault(); navigate("/sales"); }
+      if (e.key === "F3" && invoice && (invoice.status === "posted" || invoice.status === "partial")) {
+        e.preventDefault();
+        navigate(`/sales/new?edit=${invoiceId}`);
+      }
+    };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, [invoice, invoiceId, navigate]);
+
   if (isLoading) {
     return (
       <ERPLayout>
-        <div className="flex items-center justify-center h-64">
-          <div className="text-muted-foreground text-sm">جاري التحميل...</div>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: 280, color: "#94a3b8", fontSize: 13 }}>
+          جاري تحميل الفاتورة...
         </div>
       </ERPLayout>
     );
@@ -69,264 +77,229 @@ export default function SalesView() {
   if (error || !invoice) {
     return (
       <ERPLayout>
-        <div className="flex flex-col items-center justify-center h-64 gap-4">
-          <AlertTriangle className="h-12 w-12 text-destructive" />
-          <p className="text-muted-foreground">الفاتورة غير موجودة أو تعذّر تحميلها</p>
-          <Button variant="outline" onClick={() => navigate("/sales")}>
-            <ArrowRight className="h-4 w-4 ml-2" />
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", height: 280, gap: 16 }}>
+          <AlertTriangle size={40} color="#ef4444" />
+          <p style={{ color: "#94a3b8", fontSize: 13 }}>الفاتورة غير موجودة أو تعذّر تحميلها</p>
+          <button onClick={() => navigate("/sales")}
+            style={{ fontSize: 13, color: "#3b82f6", background: "none", border: "1px solid #3b82f6", borderRadius: 4, padding: "6px 16px", cursor: "pointer" }}>
             العودة للقائمة
-          </Button>
+          </button>
         </div>
       </ERPLayout>
     );
   }
 
-  const status = statusConfig[invoice.status] ?? statusConfig.posted;
+  const statusCfg = STATUS[invoice.status] ?? STATUS.posted;
   const isReturn = invoice.type === "return";
   const lines = invoice.lines ?? [];
-
   const subtotal = Number(invoice.subtotal);
   const discountAmount = Number(invoice.discountAmount);
   const taxAmount = Number(invoice.taxAmount);
   const totalAmount = Number(invoice.totalAmount);
   const paidAmount = Number(invoice.paidAmount);
   const remainingAmount = Number(invoice.remainingAmount);
+  const canEdit = invoice.status === "posted" || invoice.status === "partial";
 
   return (
     <ERPLayout>
-      <div className="flex flex-col h-full bg-background">
-        {/* ── Toolbar ─────────────────────────────────────────────────────── */}
-        <div className="flex items-center gap-2 px-4 py-2 border-b bg-muted/30 shrink-0">
-          <Button variant="ghost" size="sm" onClick={() => navigate("/sales")} className="gap-1">
-            <ArrowRight className="h-4 w-4" />
-            <span className="text-xs">قائمة الفواتير</span>
-          </Button>
-          <Separator orientation="vertical" className="h-5" />
-          <span className="text-sm font-semibold">
-            {isReturn ? "مرتجع مبيعات" : "فاتورة مبيعات"} — {invoice.invoiceNumber}
+      <div dir="rtl" style={{ display: "flex", flexDirection: "column", height: "100%", background: "#f8fafc", overflow: "hidden" }}>
+
+        {/* NAVY ACTION BAR */}
+        <div style={{
+          background: isReturn ? "linear-gradient(135deg,#7f1d1d 0%,#450a0a 100%)" : "linear-gradient(135deg,#1e3a5f 0%,#0d2240 100%)",
+          borderBottom: `2px solid ${isReturn ? "#450a0a" : "#0d2240"}`,
+          height: 44, display: "flex", alignItems: "center", gap: 10,
+          padding: "0 14px", flexShrink: 0
+        }}>
+          <button onClick={() => navigate("/sales")}
+            style={{ display: "flex", alignItems: "center", gap: 5, color: "#a8c4e0", fontSize: 12, background: "none", border: "none", cursor: "pointer", padding: "4px 8px", borderRadius: 4 }}>
+            <ChevronRight size={13} />فواتير المبيعات
+          </button>
+          <div style={{ width: 1, height: 20, background: "#2d5a8e" }} />
+          <span style={{ color: "#e8f0fb", fontWeight: 700, fontSize: 13 }}>
+            {isReturn ? "مرتجع مبيعات" : "فاتورة مبيعات"}
           </span>
-          <Badge variant={status.variant} className="gap-1 text-xs">
-            {status.icon}
-            {status.label}
-          </Badge>
-          {isReturn && (
-            <Badge variant="destructive" className="text-xs">مرتجع</Badge>
+          <span style={{ fontSize: 11, fontFamily: "monospace", color: "#6b9bc8", border: "1px solid #2d5a8e", borderRadius: 3, padding: "1px 7px" }}>
+            {invoice.invoiceNumber}
+          </span>
+          <span style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 11, color: statusCfg.color, background: statusCfg.bg, border: `1px solid ${statusCfg.border}`, borderRadius: 10, padding: "2px 9px", fontWeight: 600 }}>
+            {statusCfg.icon}{statusCfg.label}
+          </span>
+          {isReturn && <span style={{ fontSize: 11, color: "#fca5a5", background: "rgba(239,68,68,0.15)", border: "1px solid rgba(239,68,68,0.3)", borderRadius: 10, padding: "2px 8px", fontWeight: 600 }}>مرتجع</span>}
+          <div style={{ flex: 1 }} />
+          <div style={{ display: "flex", alignItems: "center", gap: 8, color: "#6b9bc8", fontSize: 11 }}>
+            {([["F4","طباعة"],["Esc","رجوع"]] as [string,string][]).map(([k,l]) => (
+              <span key={k} style={{ display: "flex", alignItems: "center", gap: 3 }}>
+                <kbd style={{ background: "#162d4a", border: "1px solid #2d5a8e", borderRadius: 3, padding: "1px 5px", fontFamily: "monospace", fontSize: 10 }}>{k}</kbd>
+                <span>{l}</span>
+              </span>
+            ))}
+          </div>
+          <div style={{ width: 1, height: 20, background: "#2d5a8e" }} />
+          <button onClick={() => window.print()} title="F4"
+            style={{ display: "flex", alignItems: "center", gap: 5, color: "#a8c4e0", fontSize: 12, background: "none", border: "1px solid #2d5a8e", cursor: "pointer", padding: "5px 10px", borderRadius: 4 }}>
+            <Printer size={12} />طباعة F4
+          </button>
+          {canEdit && (
+            <button onClick={() => navigate(`/sales/new?edit=${invoiceId}`)} title="F3"
+              style={{ display: "flex", alignItems: "center", gap: 5, color: "#fbbf24", fontSize: 12, background: "rgba(251,191,36,0.1)", border: "1px solid rgba(251,191,36,0.3)", cursor: "pointer", padding: "5px 10px", borderRadius: 4 }}>
+              <Edit3 size={12} />تعديل F3
+            </button>
           )}
-          <div className="flex-1" />
-          {/* Print */}
-          <Button variant="outline" size="sm" className="gap-1 text-xs"
-            onClick={() => window.print()}>
-            <Printer className="h-3.5 w-3.5" />
-            طباعة F4
-          </Button>
-          {/* Edit (only for posted/partial) */}
-          {(invoice.status === "posted" || invoice.status === "partial") && (
-            <Button variant="outline" size="sm" className="gap-1 text-xs"
-              onClick={() => navigate(`/sales/new?edit=${invoiceId}`)}>
-              <Edit3 className="h-3.5 w-3.5" />
-              تعديل F3
-            </Button>
+          {isReturn && invoice.originalInvoiceId && (
+            <button onClick={() => navigate(`/sales/${invoice.originalInvoiceId}`)}
+              style={{ display: "flex", alignItems: "center", gap: 5, color: "#fca5a5", fontSize: 12, background: "rgba(239,68,68,0.1)", border: "1px solid rgba(239,68,68,0.3)", cursor: "pointer", padding: "5px 10px", borderRadius: 4 }}>
+              <RotateCcw size={12} />الفاتورة الأصلية
+            </button>
           )}
         </div>
 
-        {/* ── Content ─────────────────────────────────────────────────────── */}
-        <div className="flex-1 overflow-auto p-4">
-          <div className="max-w-5xl mx-auto space-y-4">
-
-            {/* ── Header Info Cards ──────────────────────────────────────── */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-              {/* Customer */}
-              <div className="bg-card border rounded-lg p-3 space-y-1">
-                <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                  <User className="h-3.5 w-3.5" />
-                  العميل
-                </div>
-                <p className="text-sm font-medium">{invoice.customerName || "عميل نقدي"}</p>
-                {invoice.customerPhone && (
-                  <p className="text-xs text-muted-foreground">{invoice.customerPhone}</p>
-                )}
-              </div>
-              {/* Date */}
-              <div className="bg-card border rounded-lg p-3 space-y-1">
-                <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                  <Calendar className="h-3.5 w-3.5" />
-                  التاريخ
-                </div>
-                <p className="text-sm font-medium">{fmtDate(invoice.invoiceDate)}</p>
-                {invoice.dueDate && (
-                  <p className="text-xs text-muted-foreground">
-                    الاستحقاق: {fmtDate(invoice.dueDate)}
-                  </p>
-                )}
-              </div>
-              {/* Payment */}
-              <div className="bg-card border rounded-lg p-3 space-y-1">
-                <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                  <CreditCard className="h-3.5 w-3.5" />
-                  الدفع
-                </div>
-                <p className="text-sm font-medium">
-                  {invoice.paymentMethod === "cash" ? "نقدي" :
-                   invoice.paymentMethod === "credit" ? "آجل" :
-                   invoice.paymentMethod === "card" ? "بطاقة" :
-                   invoice.paymentMethod === "bank" ? "تحويل" : invoice.paymentMethod}
-                </p>
-                <Badge variant="outline" className="text-[10px]">
-                  {invoice.invoiceCategory || "B2C"}
-                </Badge>
-              </div>
-              {/* Warehouse */}
-              <div className="bg-card border rounded-lg p-3 space-y-1">
-                <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                  <Building2 className="h-3.5 w-3.5" />
-                  المستودع
-                </div>
-                <p className="text-sm font-medium">{invoice.warehouseName || "—"}</p>
-                {invoice.notes && (
-                  <p className="text-xs text-muted-foreground truncate" title={invoice.notes}>
-                    {invoice.notes}
-                  </p>
-                )}
+        {/* COMPACT HEADER PANEL */}
+        <div style={{ background: "#f0f6ff", borderBottom: "1px solid #dde6f0", flexShrink: 0 }}>
+          <div style={{ display: "flex", alignItems: "stretch", minHeight: 44 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "0 14px", borderLeft: "1px solid #dde6f0", minWidth: 220 }}>
+              <User size={13} color="#6b9bc8" />
+              <div>
+                <div style={{ fontSize: 10, fontWeight: 700, color: "#64748b" }}>العميل</div>
+                <div style={{ fontSize: 13, fontWeight: 700, color: "#1e3a5f" }}>{invoice.customerName || "عميل نقدي"}</div>
               </div>
             </div>
-
-            {/* ── Lines Table ─────────────────────────────────────────────── */}
-            <div className="border rounded-lg overflow-hidden">
-              <div className="bg-muted/50 px-4 py-2 flex items-center gap-2">
-                <Package className="h-4 w-4 text-muted-foreground" />
-                <span className="text-sm font-medium">الأصناف ({lines.length})</span>
+            <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "0 14px", borderLeft: "1px solid #dde6f0" }}>
+              <Calendar size={13} color="#6b9bc8" />
+              <div>
+                <div style={{ fontSize: 10, fontWeight: 700, color: "#64748b" }}>التاريخ</div>
+                <div style={{ fontSize: 13, color: "#1e293b" }}>{fmtDate(invoice.invoiceDate)}</div>
               </div>
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="text-xs text-muted-foreground border-b bg-muted/30">
-                      <th className="px-3 py-2 text-right w-8">#</th>
-                      <th className="px-3 py-2 text-right">الصنف</th>
-                      <th className="px-3 py-2 text-center w-20">الوحدة</th>
-                      <th className="px-3 py-2 text-center w-20">الكمية</th>
-                      <th className="px-3 py-2 text-center w-24">السعر</th>
-                      <th className="px-3 py-2 text-center w-20">الخصم</th>
-                      <th className="px-3 py-2 text-center w-20">الضريبة</th>
-                      <th className="px-3 py-2 text-center w-28">الإجمالي</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {lines.map((line: any, idx: number) => {
-                      const gross = Number(line.quantity) * Number(line.unitPrice);
-                      const disc = Number(line.discountAmount) > 0
-                        ? Number(line.discountAmount)
-                        : (gross * Number(line.discountPercent)) / 100;
-                      const net = gross - disc;
-                      const marginPct = Number(line.costPrice) > 0
-                        ? ((Number(line.unitPrice) - Number(line.costPrice)) / Number(line.unitPrice)) * 100
-                        : null;
-
-                      return (
-                        <tr key={line.id || idx}
-                          className={cn(
-                            "border-b hover:bg-muted/20 transition-colors",
-                            line.isBundleLine && "bg-blue-50/30",
-                            isReturn && "bg-red-50/20"
-                          )}>
-                          <td className="px-3 py-2 text-center text-muted-foreground text-xs">{idx + 1}</td>
-                          <td className="px-3 py-2">
-                            <div className="flex flex-col">
-                              <span className="font-medium">{line.productName}</span>
-                              <span className="text-xs text-muted-foreground">{line.productCode}</span>
-                            </div>
-                          </td>
-                          <td className="px-3 py-2 text-center text-xs">
-                            {line.unitName || "وحدة"}
-                          </td>
-                          <td className="px-3 py-2 text-center font-mono text-xs">
-                            {fmt(Number(line.quantity))}
-                          </td>
-                          <td className="px-3 py-2 text-center font-mono text-xs">
-                            {fmt(Number(line.unitPrice))}
-                          </td>
-                          <td className="px-3 py-2 text-center text-xs">
-                            {disc > 0 ? (
-                              <span className="text-orange-600">{fmt(disc)}</span>
-                            ) : "—"}
-                          </td>
-                          <td className="px-3 py-2 text-center text-xs">
-                            {fmt(Number(line.taxAmount))}
-                          </td>
-                          <td className="px-3 py-2 text-center font-mono text-xs font-medium">
-                            <div className="flex flex-col items-center">
-                              <span>{fmt(Number(line.lineTotal))}</span>
-                              {marginPct !== null && (
-                                <span className={cn(
-                                  "text-[10px]",
-                                  marginPct >= 20 ? "text-green-600" :
-                                  marginPct >= 10 ? "text-yellow-600" : "text-red-600"
-                                )}>
-                                  {marginPct.toFixed(1)}%
-                                </span>
-                              )}
-                            </div>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
+              {invoice.dueDate && <>
+                <div style={{ width: 1, height: 18, background: "#dde6f0" }} />
+                <div>
+                  <div style={{ fontSize: 10, fontWeight: 700, color: "#64748b" }}>الاستحقاق</div>
+                  <div style={{ fontSize: 13, color: "#1e293b" }}>{fmtDate(invoice.dueDate)}</div>
+                </div>
+              </>}
+            </div>
+            <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "0 14px", borderLeft: "1px solid #dde6f0" }}>
+              <Building2 size={13} color="#6b9bc8" />
+              <div>
+                <div style={{ fontSize: 10, fontWeight: 700, color: "#64748b" }}>المستودع</div>
+                <div style={{ fontSize: 13, color: "#1e293b" }}>{invoice.warehouseName || "—"}</div>
               </div>
             </div>
-
-            {/* ── Summary ─────────────────────────────────────────────────── */}
-            <div className="flex justify-end">
-              <div className="w-72 space-y-2 bg-card border rounded-lg p-4">
-                <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">المجموع قبل الضريبة</span>
-                  <span className="font-mono">{fmt(subtotal)}</span>
+            <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "0 14px", borderLeft: "1px solid #dde6f0" }}>
+              <CreditCard size={13} color="#6b9bc8" />
+              <div>
+                <div style={{ fontSize: 10, fontWeight: 700, color: "#64748b" }}>طريقة الدفع</div>
+                <div style={{ fontSize: 13, color: "#1e293b" }}>
+                  {invoice.paymentMethod === "cash" ? "نقدي" : invoice.paymentMethod === "credit" ? "آجل" : invoice.paymentMethod === "card" ? "بطاقة" : invoice.paymentMethod === "bank" ? "تحويل" : invoice.paymentMethod}
+                  <span style={{ fontSize: 11, color: "#94a3b8", marginRight: 6, border: "1px solid #e2e8f0", borderRadius: 3, padding: "0 5px" }}>{invoice.invoiceCategory || "B2C"}</span>
                 </div>
-                {discountAmount > 0 && (
-                  <div className="flex justify-between text-sm text-orange-600">
-                    <span>خصم الفاتورة</span>
-                    <span className="font-mono">({fmt(discountAmount)})</span>
-                  </div>
-                )}
-                <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">ضريبة القيمة المضافة (15%)</span>
-                  <span className="font-mono">{fmt(taxAmount)}</span>
-                </div>
-                <Separator />
-                <div className="flex justify-between text-base font-bold">
-                  <span>الإجمالي</span>
-                  <span className="font-mono text-primary">{fmt(totalAmount)}</span>
-                </div>
-                {paidAmount > 0 && paidAmount < totalAmount && (
-                  <>
-                    <div className="flex justify-between text-sm text-green-600">
-                      <span>المدفوع</span>
-                      <span className="font-mono">{fmt(paidAmount)}</span>
-                    </div>
-                    <div className="flex justify-between text-sm text-red-600 font-medium">
-                      <span>المتبقي</span>
-                      <span className="font-mono">{fmt(remainingAmount)}</span>
-                    </div>
-                  </>
-                )}
               </div>
             </div>
-
-            {/* ── Original Invoice Reference (for returns) ────────────────── */}
-            {isReturn && invoice.originalInvoiceId && (
-              <div className="bg-red-50 border border-red-200 rounded-lg p-3 flex items-center gap-2 text-sm">
-                <AlertTriangle className="h-4 w-4 text-red-500 shrink-0" />
-                <span className="text-red-700">
-                  مرتجع للفاتورة رقم: #{invoice.originalInvoiceId}
-                  {invoice.returnReason && ` — السبب: ${invoice.returnReason}`}
-                </span>
-                <Button variant="link" size="sm" className="text-red-600 text-xs p-0 h-auto mr-auto"
-                  onClick={() => navigate(`/sales/${invoice.originalInvoiceId}`)}>
-                  عرض الأصلية
-                </Button>
+            {invoice.salesRepName && (
+              <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "0 14px", borderLeft: "1px solid #dde6f0" }}>
+                <div>
+                  <div style={{ fontSize: 10, fontWeight: 700, color: "#64748b" }}>المندوب</div>
+                  <div style={{ fontSize: 13, color: "#1e293b" }}>{invoice.salesRepName}</div>
+                </div>
               </div>
             )}
-
+            {isReturn && invoice.originalInvoiceId && (
+              <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "0 14px", background: "rgba(239,68,68,0.05)" }}>
+                <AlertTriangle size={13} color="#ef4444" />
+                <div>
+                  <div style={{ fontSize: 10, fontWeight: 700, color: "#dc2626" }}>مرتجع للفاتورة</div>
+                  <div style={{ fontSize: 13, color: "#dc2626", fontFamily: "monospace" }}>#{invoice.originalInvoiceId}</div>
+                </div>
+              </div>
+            )}
           </div>
+        </div>
+
+        {/* LINES TABLE */}
+        <div style={{ flex: 1, overflowY: "auto" }}>
+          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13, tableLayout: "fixed" }}>
+            <colgroup>
+              <col style={{ width: 36 }} /><col /><col style={{ width: 100 }} />
+              <col style={{ width: 90 }} /><col style={{ width: 110 }} />
+              <col style={{ width: 90 }} /><col style={{ width: 80 }} /><col style={{ width: 120 }} />
+            </colgroup>
+            <thead style={{ position: "sticky", top: 0, zIndex: 10 }}>
+              <tr style={{ background: "#1e3a5f", color: "#e2e8f0" }}>
+                {["#","الصنف","الوحدة","الكمية","السعر","الخصم","ض%","الإجمالي"].map((h,i) => (
+                  <th key={i} style={{ padding: "8px 8px", textAlign: i <= 1 ? (i===0?"center":"right") : "center", fontSize: 12, fontWeight: 700, borderBottom: "2px solid #0d2240" }}>{h}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {lines.map((line: any, idx: number) => {
+                const gross = Number(line.quantity) * Number(line.unitPrice);
+                const disc = Number(line.discountAmount) > 0 ? Number(line.discountAmount) : (gross * Number(line.discountPercent)) / 100;
+                const net = gross - disc;
+                const marginPct = Number(line.costPrice) > 0 && net > 0 ? ((net - Number(line.costPrice) * Number(line.quantity)) / net) * 100 : null;
+                return (
+                  <tr key={line.id || idx} style={{ background: idx % 2 === 0 ? (isReturn ? "#fff5f5" : "#f8fafc") : "#fff", borderBottom: "1px solid #e9eef5" }}>
+                    <td style={{ padding: "7px 6px", textAlign: "center", fontSize: 11, color: "#94a3b8" }}>{idx + 1}</td>
+                    <td style={{ padding: "7px 10px" }}>
+                      <div style={{ fontSize: 13, fontWeight: 600, color: "#1e293b" }}>{line.productName}</div>
+                      <div style={{ fontSize: 11, color: "#94a3b8", fontFamily: "monospace" }}>{line.productCode}</div>
+                    </td>
+                    <td style={{ padding: "7px 6px", textAlign: "center", fontSize: 12, color: "#475569" }}>{line.unitName || "وحدة"}</td>
+                    <td style={{ padding: "7px 6px", textAlign: "center", fontFamily: "monospace", fontSize: 13, fontWeight: 600 }}>{fmt(Number(line.quantity))}</td>
+                    <td style={{ padding: "7px 6px", textAlign: "center", fontFamily: "monospace", fontSize: 13 }}>{fmt(Number(line.unitPrice))}</td>
+                    <td style={{ padding: "7px 6px", textAlign: "center", fontSize: 12 }}>
+                      {disc > 0 ? <span style={{ color: "#f59e0b", fontWeight: 600 }}>({fmt(disc)})</span> : <span style={{ color: "#cbd5e1" }}>—</span>}
+                    </td>
+                    <td style={{ padding: "7px 6px", textAlign: "center", fontSize: 12, color: "#64748b" }}>{Number(line.taxRate) || 15}%</td>
+                    <td style={{ padding: "7px 6px", textAlign: "center" }}>
+                      <div style={{ fontFamily: "monospace", fontSize: 13, fontWeight: 700, color: isReturn ? "#dc2626" : "#1e3a5f" }}>{isReturn && "−"}{fmt(Number(line.lineTotal))}</div>
+                      {marginPct !== null && <div style={{ fontSize: 10, fontWeight: 600, color: marginPct >= 20 ? "#16a34a" : marginPct >= 10 ? "#d97706" : "#dc2626" }}>{marginPct.toFixed(1)}%</div>}
+                    </td>
+                  </tr>
+                );
+              })}
+              {lines.length === 0 && (
+                <tr><td colSpan={8} style={{ textAlign: "center", padding: 32, color: "#94a3b8", fontSize: 13 }}>لا توجد أصناف</td></tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        {/* STICKY SUMMARY FOOTER */}
+        <div style={{ display: "flex", alignItems: "stretch", flexShrink: 0, background: "#f1f5f9", borderTop: "2px solid #dde6f0", minHeight: 52 }}>
+          {invoice.notes
+            ? <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "0 16px", borderLeft: "1px solid #dde6f0", flex: 1 }}>
+                <span style={{ fontSize: 11, fontWeight: 600, color: "#64748b" }}>ملاحظات:</span>
+                <span style={{ fontSize: 12, color: "#475569" }}>{invoice.notes}</span>
+              </div>
+            : <div style={{ flex: 1 }} />
+          }
+          <div style={{ display: "flex", alignItems: "center", padding: "0 14px", borderLeft: "1px solid #dde6f0" }}>
+            <span style={{ fontSize: 11, color: "#94a3b8" }}>{lines.length} صنف</span>
+          </div>
+          {[["المجموع", fmt(subtotal), "#1e293b"]] .concat(discountAmount > 0 ? [["خصم", `(${fmt(discountAmount)})`, "#f59e0b"]] : []).concat([["ضريبة", fmt(taxAmount), "#1e293b"]]).map(([label, val, col]) => (
+            <div key={label} style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "0 14px", borderLeft: "1px solid #dde6f0", minWidth: 90 }}>
+              <span style={{ fontSize: 10, fontWeight: 600, color: "#64748b" }}>{label}</span>
+              <span style={{ fontSize: 13, fontWeight: 500, color: col, fontFamily: "monospace" }}>{val}</span>
+            </div>
+          ))}
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "0 20px", borderLeft: "1px solid #c7d2fe", minWidth: 130, background: "#eef2ff" }}>
+            <span style={{ fontSize: 11, fontWeight: 700, color: "#1e3a5f" }}>الإجمالي</span>
+            <span style={{ fontSize: 20, fontWeight: 800, color: isReturn ? "#dc2626" : "#1e3a5f", fontFamily: "monospace" }}>
+              {fmt(totalAmount)}<span style={{ fontSize: 11, fontWeight: 400, color: "#64748b", marginRight: 4 }}>ر.س</span>
+            </span>
+          </div>
+          {paidAmount > 0 && paidAmount < totalAmount && (
+            <>
+              <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "0 14px", borderLeft: "1px solid #dde6f0", minWidth: 90 }}>
+                <span style={{ fontSize: 10, fontWeight: 600, color: "#16a34a" }}>المدفوع</span>
+                <span style={{ fontSize: 13, fontWeight: 700, color: "#16a34a", fontFamily: "monospace" }}>{fmt(paidAmount)}</span>
+              </div>
+              <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "0 14px", borderLeft: "1px solid #dde6f0", minWidth: 90 }}>
+                <span style={{ fontSize: 10, fontWeight: 600, color: "#dc2626" }}>المتبقي</span>
+                <span style={{ fontSize: 13, fontWeight: 700, color: "#dc2626", fontFamily: "monospace" }}>{fmt(remainingAmount)}</span>
+              </div>
+            </>
+          )}
         </div>
       </div>
     </ERPLayout>

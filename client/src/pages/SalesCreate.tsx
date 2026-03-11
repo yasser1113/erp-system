@@ -33,9 +33,9 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
 import {
-  Plus, Save, Send, Package, Wrench, Gift,
-  ShieldAlert, User, ChevronRight, ChevronLeft, Printer,
-  AlertTriangle, CheckCircle, X, Edit3, Keyboard,
+  Plus, Send, Package, Wrench, Gift,
+  ShieldAlert, User, ChevronRight, Printer,
+  AlertTriangle, CheckCircle, X, Edit3,
   TrendingUp, FileText, BarChart3, Activity, CreditCard,
   AlertCircle, Info
 } from "lucide-react";
@@ -163,6 +163,19 @@ export default function SalesCreate() {
   // ── UI-only: Cashier aids (not sent to backend) ───────────────────────────
   const [paidAmount, setPaidAmount] = useState<number>(0);
   const [paymentChannel, setPaymentChannel] = useState<"cash" | "bank" | "card">("cash");
+
+  // ── UI-only: Fast Entry Line (§3) ─────────────────────────────────────────
+  const [fastEntry, setFastEntry] = useState("");
+  const [fastQty, setFastQty] = useState(1);
+  const [fastLoading, setFastLoading] = useState(false);
+  const fastEntryRef = useRef<HTMLInputElement | null>(null);
+  const fastQtyRef = useRef<HTMLInputElement | null>(null);
+
+  // ── UI-only: F7 Tax-Inclusive Price Helper (§7) ───────────────────────────
+  const [showF7Helper, setShowF7Helper] = useState(false);
+  const [f7GrossInput, setF7GrossInput] = useState("");
+  const [f7TargetLineIdx, setF7TargetLineIdx] = useState<number | null>(null);
+  const f7InputRef = useRef<HTMLInputElement | null>(null);
 
   // ── UI-only: Item Picker Dialog (F6) ─────────────────────────────────────
   const [showItemPicker, setShowItemPicker] = useState(false);
@@ -570,14 +583,19 @@ export default function SalesCreate() {
     onPrint: () => window.print(),
     onInvoiceDiscount: () => setShowDiscountDialog(true),
     onSearch: () => {
-      // F6: focus barcode input first; if already focused or no barcode, open picker
-      const barcodeEl = barcodeRefs.current[activeLineIdx]?.current;
-      if (barcodeEl && document.activeElement !== barcodeEl) {
-        barcodeEl.focus();
+      // F6: focus fast entry first; fallback to barcode input; fallback to picker
+      if (fastEntryRef.current && !isPosted) {
+        fastEntryRef.current.focus();
+        fastEntryRef.current.select();
       } else {
-        setPickerTargetIdx(activeLineIdx);
-        setPickerInitialSearch("");
-        setShowItemPicker(true);
+        const barcodeEl = barcodeRefs.current[activeLineIdx]?.current;
+        if (barcodeEl && document.activeElement !== barcodeEl) {
+          barcodeEl.focus();
+        } else {
+          setPickerTargetIdx(activeLineIdx);
+          setPickerInitialSearch("");
+          setShowItemPicker(true);
+        }
       }
     },
     onChangeUnit: () => {
@@ -637,6 +655,85 @@ export default function SalesCreate() {
     return () => window.removeEventListener("keydown", handler);
   }, []);
 
+  // ── Fast Entry Handler ───────────────────────────────────────────────────
+  const handleFastEntry = useCallback(async (raw: string, qty: number) => {
+    const trimmed = raw.trim();
+    if (!trimmed) return;
+    // Parse syntax: term*qty (e.g. barcode*3, item*2)
+    let term = trimmed;
+    let resolvedQty = qty;
+    const starIdx = trimmed.lastIndexOf("*");
+    if (starIdx > 0) {
+      const qtyPart = Number(trimmed.slice(starIdx + 1));
+      if (!isNaN(qtyPart) && qtyPart > 0) {
+        term = trimmed.slice(0, starIdx).trim();
+        resolvedQty = qtyPart;
+      }
+    }
+    setFastLoading(true);
+    try {
+      // 1) Try exact barcode lookup first (fastest path)
+      const barcodeResult = await utils.products.searchByBarcode.fetch(term).catch(() => null);
+      if (barcodeResult) {
+        const newIdx = lines.length;
+        setLines(prev => {
+          const newLine_ = { ...newLine(), quantity: resolvedQty };
+          const updated = [...prev, newLine_];
+          barcodeRefs.current.push({ current: null });
+          searchRefs.current.push({ current: null });
+          qtyRefs.current.push({ current: null });
+          priceRefs.current.push({ current: null });
+          discountRefs.current.push({ current: null });
+          return updated;
+        });
+        const patch: Partial<InvoiceLine> = {
+          productId: barcodeResult.id,
+          productCode: barcodeResult.code || "",
+          productNameAr: barcodeResult.nameAr || "",
+          itemType: (barcodeResult.item_type as "stock" | "service" | "bundle") || "stock",
+          unitName: barcodeResult.matchedUnitName || barcodeResult.base_unit_name || "وحدة",
+          unitConversionRatio: barcodeResult.matchedRatio || 1,
+          unitPrice: Number(barcodeResult.retailPrice || 0),
+          costPrice: Number(barcodeResult.costPrice || 0),
+          taxRate: (barcodeResult.vatType === "STANDARD_15" || !barcodeResult.vatType) ? 15 : 0,
+          quantity: resolvedQty,
+        };
+        updateLine(newIdx, patch);
+        if (barcodeResult.item_type !== "service" && barcodeResult.id) {
+          utils.sales.getProductStock.fetch({ productId: barcodeResult.id, warehouseId })
+            .then(s => updateLine(newIdx, { stockQty: s.qty, avgCost: s.avgCost })).catch(() => {});
+        }
+        setActiveLineIdx(newIdx);
+        setFastEntry("");
+        setFastQty(1);
+        toast.success(`تم إضافة: ${barcodeResult.nameAr}`, { duration: 1200 });
+        fastEntryRef.current?.focus();
+        return;
+      }
+      // 2) Fallback: open item picker with the search term
+      setPickerInitialSearch(term);
+      setPickerTargetIdx(lines.length);
+      setShowItemPicker(true);
+      setFastEntry("");
+    } catch {
+      toast.error("خطأ في البحث السريع");
+    } finally {
+      setFastLoading(false);
+    }
+  }, [lines, updateLine, utils, warehouseId, barcodeRefs, searchRefs, qtyRefs, priceRefs, discountRefs]);
+
+  // ── F7 VAT helper apply ────────────────────────────────────────────────────
+  const applyF7 = useCallback((lineIdx: number, grossStr: string, taxRate: number) => {
+    const gross = parseFloat(grossStr);
+    if (!isFinite(gross) || gross <= 0) return;
+    const net = parseFloat((gross / (1 + taxRate / 100)).toFixed(2));
+    updateLine(lineIdx, { unitPrice: net });
+    setShowF7Helper(false);
+    setF7GrossInput("");
+    setF7TargetLineIdx(null);
+    toast.success(`سعر الصافي: ${net.toFixed(2)}`, { duration: 1500 });
+  }, [updateLine]);
+
   // ── Render ────────────────────────────────────────────────────────────────
   const isPosted = status !== "draft";
   const periodOpen = periodCheck?.open !== false;
@@ -652,93 +749,112 @@ export default function SalesCreate() {
       ══════════════════════════════════════════════════════════════════ */}
       <div className={cn("flex flex-col h-full bg-background", hcMode && "acct-mode")} dir="rtl" style={{ overflow: "hidden" }}>
 
-        {/* ── TOOLBAR (36px) ─────────────────────────────────────────────── */}
-        <div className="flex items-center gap-0.5 px-2 py-1 border-b bg-muted/20 flex-shrink-0">
-          {/* Mode Badge */}
-          {isPosted ? (
-            <Badge className="bg-green-600 text-white text-[11px] h-5 px-2 gap-1 ml-1">
-              <CheckCircle className="h-2.5 w-2.5" /> مرحَّلة
-            </Badge>
-          ) : (
-            <Badge variant="outline" className={cn(
-              "text-[11px] h-5 px-2 gap-1 ml-1",
-              isDirty ? "border-orange-400 text-orange-600 bg-orange-50" : "border-muted-foreground/30 text-muted-foreground"
-            )}>
-              {isDirty ? <>• مسودة معدّلة</> : "مسودة"}
-            </Badge>
-          )}
+        {/* ══ NAVY ACTION BAR (44px) — matches Products/ItemEdit enterprise style ══ */}
+        <div style={{
+          background: hcMode ? "#0a1628" : "linear-gradient(135deg,#1e3a5f 0%,#0d2240 100%)",
+          borderBottom: `2px solid ${hcMode ? "#1e3a5f" : "#0d2240"}`,
+          height: 44, display: "flex", alignItems: "center", gap: 10,
+          padding: "0 14px", position: "sticky", top: 0, zIndex: 100, flexShrink: 0,
+        }}>
+          {/* Back */}
+          <button onClick={() => { if (isDirty && status === "draft") { confirmDiscardChanges(() => navigate("/sales")); } else { navigate("/sales"); } }}
+            style={{ display: "flex", alignItems: "center", gap: 5, color: "#a8c4e0", fontSize: 12, background: "none", border: "none", cursor: "pointer", padding: "4px 8px", borderRadius: 4 }}>
+            <ChevronRight size={13} />رجوع
+          </button>
+          <div style={{ width: 1, height: 20, background: "#2d5a8e" }} />
 
-          {/* Action Buttons */}
-          <Button size="sm" variant="ghost" className="h-6 gap-1 text-[11px] px-2" onClick={() => confirmDiscardChanges(handleNewInvoice)} title="F1">
-            <Plus className="h-3 w-3" /> جديد
-          </Button>
-          <Button size="sm" variant="ghost" className="h-6 gap-1 text-[11px] px-2" title="F2" onClick={() => toast.info("المسودة محفوظة محلياً")}>
-            <Save className="h-3 w-3" /> حفظ
-          </Button>
-          {isPosted && (
-            <Button size="sm" variant="ghost" className="h-6 gap-1 text-[11px] px-2" title="F3" onClick={() => setShowEditDialog(true)}>
-              <Edit3 className="h-3 w-3" /> تعديل
-            </Button>
-          )}
-          <Button size="sm" variant="ghost" className="h-6 gap-1 text-[11px] px-2" title="F4" onClick={() => window.print()}>
-            <Printer className="h-3 w-3" /> طباعة
-          </Button>
-
-          <div className="w-px h-4 bg-border mx-1" />
-
-          {/* Invoice Number */}
-          <span className="text-[11px] text-muted-foreground">رقم:</span>
-          <span className="font-mono text-[12px] font-bold text-primary ml-1 mr-2">{invoiceNumber || "---"}</span>
-
-          <div className="flex-1" />
-
-          {/* Margin Badge */}
-          {invoiceMargin && invoiceMargin.lineCount > 0 && (
-            <Badge variant="outline" className={cn("text-[11px] h-5 px-1.5 gap-1", marginColor)}>
-              <TrendingUp className="h-2.5 w-2.5" />{fmt(marginPct)}%
-            </Badge>
-          )}
-          {/* Credit Warning */}
-          {creditExceeded && (
-            <Badge variant="destructive" className="text-[11px] h-5 px-1.5 gap-1 animate-pulse">
-              <AlertCircle className="h-2.5 w-2.5" /> تجاوز الائتمان
-            </Badge>
-          )}
-          {/* Period Warning */}
-          {!periodOpen && (
-            <Badge variant="destructive" className="text-[11px] h-5 px-1.5">
-              <AlertTriangle className="h-2.5 w-2.5 ml-0.5" />{periodCheck?.reason}
-            </Badge>
-          )}
-
-          <Button size="sm" variant="ghost" className={cn("h-6 gap-1 text-[11px] px-2", showQuickDrawer && "bg-primary/10")}
-            onClick={() => setShowQuickDrawer(p => !p)} title="F11">
-            <BarChart3 className="h-3 w-3" /> لوحة
-          </Button>
-          <Button size="sm" variant="ghost" className="h-6 text-[11px] px-1.5 opacity-40"
-            onClick={() => toast.info("F1 جديد | F2 حفظ | F3 تعديل | F4 طباعة | F5 خصم فاتورة | F6 بحث | F7 وحدة | F8 كارت | F9 خصم سطر | F10 ترحيل | F11 لوحة | Shift+Del حذف")}>
-            <Keyboard className="h-3 w-3" />
-          </Button>
-
-          {/* High-Contrast Accountant Mode Toggle */}
-          <button
-            onClick={toggleHcMode}
-            title="وضع المحاسب (تباين عالي)"
-            className={cn(
-              "h-6 px-2 rounded text-[11px] font-medium border transition-colors",
-              hcMode
-                ? "bg-amber-100 border-amber-400 text-amber-800 hover:bg-amber-200"
-                : "border-border text-muted-foreground hover:bg-muted/50"
+          {/* Invoice title + number */}
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <span style={{ color: "#e8f0fb", fontWeight: 700, fontSize: 13 }}>فاتورة مبيعات</span>
+            {invoiceNumber && (
+              <span style={{ fontSize: 11, fontFamily: "monospace", color: "#6b9bc8", border: "1px solid #2d5a8e", borderRadius: 3, padding: "1px 7px" }}>
+                {invoiceNumber}
+              </span>
             )}
-          >
+          </div>
+
+          {/* Status badge */}
+          {isPosted ? (
+            <span style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 11, color: "#4ade80", background: "rgba(74,222,128,0.12)", border: "1px solid rgba(74,222,128,0.3)", borderRadius: 10, padding: "2px 9px", fontWeight: 600 }}>
+              <CheckCircle size={11} /> مرحَّلة
+            </span>
+          ) : isDirty ? (
+            <span style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 11, color: "#f59e0b", background: "rgba(245,158,11,0.15)", border: "1px solid rgba(245,158,11,0.3)", borderRadius: 10, padding: "2px 9px" }}>
+              <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#f59e0b", display: "inline-block" }} />مسودة معدّلة
+            </span>
+          ) : (
+            <span style={{ fontSize: 11, color: "#6b9bc8", border: "1px solid #2d5a8e", borderRadius: 10, padding: "2px 9px" }}>مسودة</span>
+          )}
+
+          {/* Warnings inline */}
+          {creditExceeded && (
+            <span style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 11, color: "#fca5a5", background: "rgba(239,68,68,0.15)", border: "1px solid rgba(239,68,68,0.3)", borderRadius: 10, padding: "2px 8px", fontWeight: 600 }}>
+              <AlertCircle size={11} /> تجاوز الائتمان
+            </span>
+          )}
+          {!periodOpen && (
+            <span style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 11, color: "#fca5a5", background: "rgba(239,68,68,0.15)", border: "1px solid rgba(239,68,68,0.3)", borderRadius: 10, padding: "2px 8px", fontWeight: 600 }}>
+              <AlertTriangle size={11} /> {periodCheck?.reason}
+            </span>
+          )}
+
+          <div style={{ flex: 1 }} />
+
+          {/* Margin indicator */}
+          {invoiceMargin && invoiceMargin.lineCount > 0 && (
+            <span style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 11, color: marginPct >= 20 ? "#4ade80" : marginPct >= 10 ? "#fbbf24" : "#f87171", background: "rgba(255,255,255,0.07)", border: "1px solid rgba(255,255,255,0.12)", borderRadius: 10, padding: "2px 9px" }}>
+              <TrendingUp size={11} />{fmt(marginPct)}%
+            </span>
+          )}
+
+          {/* F-key hints */}
+          <div style={{ display: "flex", alignItems: "center", gap: 8, color: "#6b9bc8", fontSize: 11 }}>
+            {([ ["F1","جديد"], ["F6","بحث"], isPosted ? ["F3","تعديل"] : ["F10","ترحيل"], ["F4","طباعة"], ["Esc","رجوع"] ] as [string,string][]).map(([k,l]) => (
+              <span key={k} style={{ display: "flex", alignItems: "center", gap: 3 }}>
+                <kbd style={{ background: "#162d4a", border: "1px solid #2d5a8e", borderRadius: 3, padding: "1px 5px", fontFamily: "monospace", fontSize: 10 }}>{k}</kbd>
+                <span>{l}</span>
+              </span>
+            ))}
+          </div>
+
+          <div style={{ width: 1, height: 20, background: "#2d5a8e" }} />
+
+          {/* Action buttons */}
+          <button onClick={() => confirmDiscardChanges(handleNewInvoice)} title="F1"
+            style={{ display: "flex", alignItems: "center", gap: 5, color: "#a8c4e0", fontSize: 12, background: "none", border: "1px solid #2d5a8e", cursor: "pointer", padding: "5px 10px", borderRadius: 4 }}>
+            <Plus size={12} />جديد
+          </button>
+          <button onClick={() => window.print()} title="F4"
+            style={{ display: "flex", alignItems: "center", gap: 5, color: "#a8c4e0", fontSize: 12, background: "none", border: "1px solid #2d5a8e", cursor: "pointer", padding: "5px 10px", borderRadius: 4 }}>
+            <Printer size={12} />طباعة
+          </button>
+          <button onClick={() => setShowQuickDrawer(p => !p)} title="F11"
+            style={{ display: "flex", alignItems: "center", gap: 5, color: showQuickDrawer ? "#93c5fd" : "#a8c4e0", fontSize: 12, background: showQuickDrawer ? "rgba(147,197,253,0.1)" : "none", border: `1px solid ${showQuickDrawer ? "#3b82f6" : "#2d5a8e"}`, cursor: "pointer", padding: "5px 10px", borderRadius: 4 }}>
+            <BarChart3 size={12} />لوحة F11
+          </button>
+          {isPosted ? (
+            <button onClick={() => setShowEditDialog(true)} title="F3"
+              style={{ display: "flex", alignItems: "center", gap: 6, color: "#fff", fontSize: 12, background: "#1565a0", border: "none", cursor: "pointer", padding: "6px 14px", borderRadius: 4, fontWeight: 600 }}>
+              <Edit3 size={13} />تعديل F3
+            </button>
+          ) : (
+            <button onClick={() => { if (creditExceeded) { setShowCreditWarning(true); return; } handlePost(); }}
+              disabled={createMutation.isPending} title="F10"
+              style={{ display: "flex", alignItems: "center", gap: 6, color: "#fff", fontSize: 12, background: hcMode ? "#eab308" : "#16a34a", border: "none", cursor: "pointer", padding: "6px 16px", borderRadius: 4, fontWeight: 700, opacity: createMutation.isPending ? 0.7 : 1 }}>
+              <Send size={13} />{createMutation.isPending ? "جاري..." : "ترحيل F10"}
+            </button>
+          )}
+
+          {/* HC Mode toggle */}
+          <button onClick={toggleHcMode} title="وضع المحاسب"
+            style={{ height: 28, padding: "0 9px", borderRadius: 4, fontSize: 11, fontWeight: 600, border: `1px solid ${hcMode ? "#eab308" : "#2d5a8e"}`, background: hcMode ? "rgba(234,179,8,0.15)" : "none", color: hcMode ? "#eab308" : "#6b9bc8", cursor: "pointer" }}>
             {hcMode ? "◉ محاسب" : "○ محاسب"}
           </button>
         </div>
 
-        {/* ── STRUCTURED HEADER — 3 LOGICAL BLOCKS (2 ROWS) ───────────── */}
-        <div className="erp-header flex-shrink-0 border-b bg-background" dir="rtl">
-          {/* Row 1: Three blocks side by side */}
-          <div className="erp-header-row1 flex items-stretch border-b" style={{ minHeight: 44 }}>
+        {/* ── HEADER PANEL — compact 3-block row ───────────────────────── */}
+        <div className="erp-header flex-shrink-0 border-b" dir="rtl" style={{ background: hcMode ? "#0f172a" : "#f8fafc" }}>
+          <div className="erp-header-row1 flex items-stretch" style={{ minHeight: 40, borderBottom: "none" }}>
 
             {/* ── Block 1: Identity (Invoice# + Date + Type) ─────────── */}
             <div className="erp-block erp-block-identity flex items-center gap-3 px-3 border-l" style={{ minWidth: 260 }}>
@@ -897,11 +1013,82 @@ export default function SalesCreate() {
           </div>
         </div>
 
+        {/* ── §3 FAST ENTRY LINE ───────────────────────────────────────── */}
+        {!isPosted && (
+          <div style={{
+            display: "flex", alignItems: "center", gap: 8, padding: "5px 12px",
+            background: hcMode ? "#0f172a" : "#eef2f7",
+            borderBottom: `1px solid ${hcMode ? "#1e3a5f" : "#dde6f0"}`,
+            flexShrink: 0
+          }}>
+            <span style={{ fontSize: 11, fontWeight: 700, color: hcMode ? "#6b9bc8" : "#1e3a5f", whiteSpace: "nowrap", minWidth: 68 }}>
+              إدخال سريع
+            </span>
+            <div style={{ position: "relative", flex: 1, maxWidth: 420 }}>
+              <input
+                ref={fastEntryRef}
+                type="text"
+                value={fastEntry}
+                onChange={e => setFastEntry(e.target.value)}
+                onKeyDown={e => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    handleFastEntry(fastEntry, fastQty);
+                  }
+                }}
+                placeholder="باركود أو كود أو اسم الصنف... (أو: كود*كمية)"
+                disabled={fastLoading}
+                style={{
+                  width: "100%", height: 30, fontSize: 13, padding: "0 10px",
+                  border: `1px solid ${hcMode ? "#2d5a8e" : "#b8cee4"}`,
+                  borderRadius: 4, background: hcMode ? "#0a1628" : "#fff",
+                  color: hcMode ? "#e2e8f0" : "#111", outline: "none",
+                  boxSizing: "border-box"
+                }}
+              />
+              {fastLoading && (
+                <span style={{ position: "absolute", left: 8, top: "50%", transform: "translateY(-50%)", fontSize: 11, color: "#6b9bc8" }}>
+                  ⟳
+                </span>
+              )}
+            </div>
+            <span style={{ fontSize: 11, color: hcMode ? "#6b9bc8" : "#64748b", whiteSpace: "nowrap" }}>كمية:</span>
+            <input
+              ref={fastQtyRef}
+              type="number" min={1} step={1}
+              value={fastQty}
+              onChange={e => setFastQty(Math.max(1, Number(e.target.value) || 1))}
+              onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); handleFastEntry(fastEntry, fastQty); } }}
+              style={{
+                width: 60, height: 30, fontSize: 13, textAlign: "center",
+                border: `1px solid ${hcMode ? "#2d5a8e" : "#b8cee4"}`,
+                borderRadius: 4, background: hcMode ? "#0a1628" : "#fff",
+                color: hcMode ? "#e2e8f0" : "#111", padding: "0 4px"
+              }}
+            />
+            <button
+              onClick={() => handleFastEntry(fastEntry, fastQty)}
+              disabled={fastLoading || !fastEntry.trim()}
+              style={{
+                height: 30, padding: "0 14px", fontSize: 12, fontWeight: 600,
+                background: fastEntry.trim() ? (hcMode ? "#1e3a5f" : "#2563eb") : (hcMode ? "#0a1628" : "#e2e8f0"),
+                color: fastEntry.trim() ? "#fff" : (hcMode ? "#334155" : "#94a3b8"),
+                border: "none", borderRadius: 4, cursor: fastEntry.trim() ? "pointer" : "default",
+                whiteSpace: "nowrap"
+              }}>
+              إضافة ↵
+            </button>
+            <span style={{ fontSize: 10, color: hcMode ? "#334155" : "#94a3b8", whiteSpace: "nowrap" }}>
+              F6 = تركيز هنا · كود*3 = كمية 3
+            </span>
+          </div>
+        )}
+
         {/* ── MAIN CONTENT: Grid + Quick Drawer ─────────────────────────── */}
         <div className="flex flex-1 overflow-hidden">
 
           {/* ── INVOICE GRID (main area, fills remaining height) ─────────── */}
-          <div className="flex-1 overflow-auto">
+          <div className="flex-1 overflow-auto flex flex-col">
             <table className="w-full border-collapse" style={{ fontSize: hcMode ? "15px" : "14px", tableLayout: "fixed" }}>
               <colgroup>
                 <col style={{ width: "36px" }} />         {/* # */}
@@ -994,6 +1181,90 @@ export default function SalesCreate() {
                 )}
               </tbody>
             </table>
+
+            {/* ── §8 LIVE ITEM INFO STRIP ─────────────────────────────────── */}
+            {activeLine && activeLine.productId > 0 && (
+              <div style={{
+                display: "flex", alignItems: "center", gap: 0,
+                background: hcMode ? "#0f172a" : "#f0f6ff",
+                borderTop: `2px solid ${hcMode ? "#1e3a5f" : "#bcd0f0"}`,
+                flexShrink: 0, minHeight: 28, padding: "0 4px"
+              }}>
+                {/* Item name */}
+                <div style={{ display: "flex", alignItems: "center", gap: 6, padding: "0 12px", borderLeft: `1px solid ${hcMode ? "#1e3a5f" : "#dde6f0"}`, minWidth: 200 }}>
+                  <span style={{ fontSize: 10, color: hcMode ? "#6b9bc8" : "#64748b", fontWeight: 600 }}>الصنف:</span>
+                  <span style={{ fontSize: 12, fontWeight: 700, color: hcMode ? "#e2e8f0" : "#1e3a5f", maxWidth: 180, overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" }}>
+                    {activeLine.productNameAr}
+                  </span>
+                </div>
+                {/* Unit */}
+                <div style={{ display: "flex", alignItems: "center", gap: 6, padding: "0 12px", borderLeft: `1px solid ${hcMode ? "#1e3a5f" : "#dde6f0"}` }}>
+                  <span style={{ fontSize: 10, color: hcMode ? "#6b9bc8" : "#64748b", fontWeight: 600 }}>الوحدة:</span>
+                  <span style={{ fontSize: 12, color: hcMode ? "#e2e8f0" : "#374151" }}>{activeLine.unitName}</span>
+                </div>
+                {/* Stock */}
+                {activeLine.itemType !== "service" && activeLine.stockQty !== undefined && (
+                  <div style={{ display: "flex", alignItems: "center", gap: 6, padding: "0 12px", borderLeft: `1px solid ${hcMode ? "#1e3a5f" : "#dde6f0"}` }}>
+                    <span style={{ fontSize: 10, color: hcMode ? "#6b9bc8" : "#64748b", fontWeight: 600 }}>المخزون:</span>
+                    <span style={{ fontSize: 12, fontWeight: 700, color: activeLine.stockQty <= 0 ? "#ef4444" : activeLine.stockQty < activeLine.quantity ? "#f59e0b" : "#16a34a" }}>
+                      {activeLine.stockQty}
+                    </span>
+                    {activeLine.stockQty < activeLine.quantity && activeLine.stockQty > 0 && (
+                      <span style={{ fontSize: 10, color: "#f59e0b" }}>⚠ أقل من الكمية</span>
+                    )}
+                    {activeLine.stockQty <= 0 && (
+                      <span style={{ fontSize: 10, color: "#ef4444" }}>نفذ المخزون</span>
+                    )}
+                  </div>
+                )}
+                {/* Last price for this customer */}
+                {activeLine.lastPrice !== undefined && activeLine.lastPrice > 0 && (
+                  <div style={{ display: "flex", alignItems: "center", gap: 6, padding: "0 12px", borderLeft: `1px solid ${hcMode ? "#1e3a5f" : "#dde6f0"}` }}>
+                    <span style={{ fontSize: 10, color: hcMode ? "#6b9bc8" : "#64748b", fontWeight: 600 }}>آخر سعر:</span>
+                    <span style={{ fontSize: 12, color: "#3b82f6", fontWeight: 600 }}>{fmt(activeLine.lastPrice)}</span>
+                    {activeLine.unitPrice !== activeLine.lastPrice && (
+                      <button
+                        onClick={() => updateLine(activeLineIdx, { unitPrice: activeLine.lastPrice! })}
+                        style={{ fontSize: 10, color: "#3b82f6", background: "rgba(59,130,246,0.1)", border: "1px solid rgba(59,130,246,0.3)", borderRadius: 3, padding: "1px 6px", cursor: "pointer" }}>
+                        استخدام
+                      </button>
+                    )}
+                  </div>
+                )}
+                {/* Cost + margin */}
+                {activeLine.costPrice > 0 && activeLine.unitPrice > 0 && (
+                  <div style={{ display: "flex", alignItems: "center", gap: 6, padding: "0 12px", borderLeft: `1px solid ${hcMode ? "#1e3a5f" : "#dde6f0"}` }}>
+                    <span style={{ fontSize: 10, color: hcMode ? "#6b9bc8" : "#64748b", fontWeight: 600 }}>التكلفة:</span>
+                    <span style={{ fontSize: 12, color: hcMode ? "#e2e8f0" : "#374151" }}>{fmt(activeLine.costPrice)}</span>
+                  </div>
+                )}
+                {activeLine.costPrice > 0 && activeLine.unitPrice > 0 && (() => {
+                  const gross = activeLine.quantity * activeLine.unitPrice;
+                  const disc = activeLine.discountAmount > 0 ? activeLine.discountAmount : (gross * activeLine.discountPercent / 100);
+                  const net = gross - disc;
+                  const cost = activeLine.costPrice * activeLine.quantity;
+                  if (net <= 0) return null;
+                  const pct = ((net - cost) / net) * 100;
+                  const col = pct >= 20 ? "#4ade80" : pct >= 10 ? "#fbbf24" : "#f87171";
+                  return (
+                    <div style={{ display: "flex", alignItems: "center", gap: 6, padding: "0 12px", borderLeft: `1px solid ${hcMode ? "#1e3a5f" : "#dde6f0"}` }}>
+                      <span style={{ fontSize: 10, color: hcMode ? "#6b9bc8" : "#64748b", fontWeight: 600 }}>الهامش:</span>
+                      <span style={{ fontSize: 12, fontWeight: 700, color: col }}>{pct.toFixed(1)}%</span>
+                    </div>
+                  );
+                })()}
+                {/* F7 hint */}
+                {!isPosted && (
+                  <div style={{ marginRight: "auto", padding: "0 12px" }}>
+                    <button
+                      onClick={() => { setF7TargetLineIdx(activeLineIdx); setF7GrossInput(String(activeLine.unitPrice || "")); setShowF7Helper(true); }}
+                      style={{ fontSize: 10, color: hcMode ? "#6b9bc8" : "#2563eb", background: "none", border: `1px solid ${hcMode ? "#2d5a8e" : "#bcd0f0"}`, borderRadius: 3, padding: "2px 8px", cursor: "pointer" }}>
+                      F7 إدخال سعر شامل الضريبة
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
           {/* ── QUICK DRAWER ─────────────────────────────────────────────── */}
@@ -1025,80 +1296,79 @@ export default function SalesCreate() {
           )}
         </div>
 
-        {/* ── STICKY FOOTER SUMMARY + PRIMARY ACTIONS ───────────────────── */}
-        <div className="acct-footer flex items-center gap-0 border-t bg-muted/20 flex-shrink-0" style={{ minHeight: "52px" }}>
+        {/* ── STICKY FOOTER SUMMARY ──────────────────────────────────── */}
+        <div className="acct-footer flex items-center gap-0 border-t flex-shrink-0"
+          style={{ minHeight: "48px", background: hcMode ? "#0a1628" : "#f1f5f9", borderTopColor: hcMode ? "#1e3a5f" : "#dde3ec" }}>
 
-          {/* Primary Action Buttons */}
-          <div className="flex items-center gap-1 px-2 border-l h-full py-1">
+          {/* Footer Action Buttons */}
+          <div className="flex items-center gap-1.5 px-3 border-l h-full py-1.5" style={{ borderLeftColor: hcMode ? "#1e3a5f" : "#dde3ec" }}>
             {!isPosted ? (
-              <Button
-                className="h-9 gap-1 text-[12px] bg-green-600 hover:bg-green-700 text-white px-3 font-semibold"
+              <button
                 onClick={() => { if (creditExceeded) { setShowCreditWarning(true); return; } handlePost(); }}
-                title="F10" disabled={createMutation.isPending}>
-                <Send className="h-3.5 w-3.5" />
-                {createMutation.isPending ? "جاري..." : "ترحيل F10"}
-              </Button>
+                title="F10" disabled={createMutation.isPending}
+                style={{ display: "flex", alignItems: "center", gap: 5, height: 32, padding: "0 14px", fontSize: 12, fontWeight: 700, color: "#fff", background: hcMode ? "#eab308" : "#16a34a", border: "none", borderRadius: 4, cursor: "pointer", opacity: createMutation.isPending ? 0.7 : 1 }}>
+                <Send size={13} />{createMutation.isPending ? "جاري..." : "ترحيل F10"}
+              </button>
             ) : (
-              <Badge className="bg-green-600 text-white text-[12px] h-9 px-3 gap-1">
-                <CheckCircle className="h-3.5 w-3.5" /> مرحَّلة
-              </Badge>
+              <span style={{ display: "flex", alignItems: "center", gap: 5, height: 32, padding: "0 12px", fontSize: 12, fontWeight: 600, color: "#15803d", background: "#dcfce7", border: "1px solid #86efac", borderRadius: 4 }}>
+                <CheckCircle size={13} /> مرحَّلة
+              </span>
             )}
-            <Button variant="outline" className="h-9 gap-1 text-[12px] px-2.5" onClick={() => window.print()} title="F4">
-              <Printer className="h-3.5 w-3.5" /> طباعة F4
-            </Button>
-            <Button variant="outline" className="h-9 gap-1 text-[12px] px-2.5" onClick={() => setShowDiscountDialog(true)} title="F5">
+            <button onClick={() => window.print()} title="F4"
+              style={{ display: "flex", alignItems: "center", gap: 5, height: 32, padding: "0 10px", fontSize: 12, color: hcMode ? "#e2e8f0" : "#475569", background: hcMode ? "#1e293b" : "#fff", border: `1px solid ${hcMode ? "#334155" : "#cbd5e1"}`, borderRadius: 4, cursor: "pointer" }}>
+              <Printer size={12} />طباعة
+            </button>
+            <button onClick={() => setShowDiscountDialog(true)} title="F5"
+              style={{ display: "flex", alignItems: "center", gap: 5, height: 32, padding: "0 10px", fontSize: 12, color: hcMode ? "#e2e8f0" : "#475569", background: hcMode ? "#1e293b" : "#fff", border: `1px solid ${hcMode ? "#334155" : "#cbd5e1"}`, borderRadius: 4, cursor: "pointer" }}>
               خصم F5
-            </Button>
+            </button>
           </div>
 
           {/* Totals Summary */}
           <div className="flex items-center gap-0 flex-1 overflow-x-auto">
             {/* Subtotal */}
-            <div className="flex flex-col items-center px-3 border-l min-w-[80px]">
-              <span className={cn("acct-total-label text-[10px]", !hcMode && "text-muted-foreground")} style={hcMode ? { color: "#111", fontWeight: 700 } : {}}>المجموع</span>
-              <span className="acct-total-value tabular-nums" style={{ fontSize: hcMode ? "15px" : "13px", fontWeight: hcMode ? 700 : 500, color: hcMode ? "#111111" : undefined }}>{fmt(totals.subtotal)}</span>
+            <div className="flex flex-col items-center px-3 border-l min-w-[80px]" style={{ borderLeftColor: hcMode ? "#1e3a5f" : "#dde3ec" }}>
+              <span className="acct-total-label text-[10px]" style={{ color: hcMode ? "#94a3b8" : "#64748b", fontWeight: 600 }}>المجموع</span>
+              <span className="acct-total-value tabular-nums" style={{ fontSize: hcMode ? "15px" : "13px", fontWeight: hcMode ? 700 : 500, color: hcMode ? "#e2e8f0" : "#1e293b" }}>{fmt(totals.subtotal)}</span>
             </div>
 
             {/* Discount */}
-            <div className={cn(
-              "flex flex-col items-center px-3 border-l min-w-[80px]",
-              invoiceDiscount > 0 ? "text-orange-600" : (!hcMode ? "text-muted-foreground" : "")
-            )}>
-              <span className="acct-total-label text-[10px]" style={hcMode && invoiceDiscount === 0 ? { color: "#111", fontWeight: 700 } : {}}>
+            <div className="flex flex-col items-center px-3 border-l min-w-[80px]" style={{ borderLeftColor: hcMode ? "#1e3a5f" : "#dde3ec" }}>
+              <span className="acct-total-label text-[10px]" style={{ color: invoiceDiscount > 0 ? "#f59e0b" : (hcMode ? "#94a3b8" : "#64748b"), fontWeight: 600 }}>
                 خصم {invoiceDiscount > 0 ? `${invoiceDiscount}%` : ""}
               </span>
-              <span className="acct-total-value tabular-nums" style={{ fontSize: hcMode ? "15px" : "13px", fontWeight: hcMode ? 700 : 500 }}>
+              <span className="acct-total-value tabular-nums" style={{ fontSize: hcMode ? "15px" : "13px", fontWeight: hcMode ? 700 : 500, color: invoiceDiscount > 0 ? "#f59e0b" : (hcMode ? "#e2e8f0" : "#64748b") }}>
                 {invoiceDiscount > 0 ? `(${fmt(totals.invoiceDiscAmt)})` : "—"}
               </span>
             </div>
 
             {/* VAT */}
-            <div className="flex flex-col items-center px-3 border-l min-w-[80px]">
-              <span className={cn("acct-total-label text-[10px]", !hcMode && "text-muted-foreground")} style={hcMode ? { color: "#111", fontWeight: 700 } : {}}>ضريبة</span>
-              <span className="acct-total-value tabular-nums" style={{ fontSize: hcMode ? "15px" : "13px", fontWeight: hcMode ? 700 : 500, color: hcMode ? "#111111" : undefined }}>{fmt(totals.vat)}</span>
+            <div className="flex flex-col items-center px-3 border-l min-w-[80px]" style={{ borderLeftColor: hcMode ? "#1e3a5f" : "#dde3ec" }}>
+              <span className="acct-total-label text-[10px]" style={{ color: hcMode ? "#94a3b8" : "#64748b", fontWeight: 600 }}>ضريبة</span>
+              <span className="acct-total-value tabular-nums" style={{ fontSize: hcMode ? "15px" : "13px", fontWeight: hcMode ? 700 : 500, color: hcMode ? "#e2e8f0" : "#1e293b" }}>{fmt(totals.vat)}</span>
             </div>
 
             {/* Margin */}
             {invoiceMargin && invoiceMargin.lineCount > 0 && (
-              <div className={cn("flex flex-col items-center px-3 border-l min-w-[70px]", marginColor)}>
-                <span className="text-[10px]">الهامش</span>
-                <span className="text-[13px] font-medium tabular-nums">{fmt(marginPct)}%</span>
+              <div className="flex flex-col items-center px-3 border-l min-w-[70px]" style={{ borderLeftColor: hcMode ? "#1e3a5f" : "#dde3ec" }}>
+                <span className="text-[10px]" style={{ color: hcMode ? "#94a3b8" : "#64748b", fontWeight: 600 }}>الهامش</span>
+                <span className="text-[13px] font-medium tabular-nums" style={{ color: marginPct >= 20 ? "#4ade80" : marginPct >= 10 ? "#fbbf24" : "#f87171" }}>{fmt(marginPct)}%</span>
               </div>
             )}
 
-            {/* Grand Total — prominent */}
-            <div className="flex flex-col items-center px-4 border-l min-w-[110px]">
-              <span className={cn("acct-total-label text-[10px]", !hcMode && "text-muted-foreground")} style={hcMode ? { color: "#000", fontWeight: 800, fontSize: "12px" } : {}}>الإجمالي</span>
-              <span className={cn("tabular-nums leading-tight", !hcMode && "text-green-600", hcMode && "acct-grand-total")} style={{ fontSize: hcMode ? "20px" : "18px", fontWeight: hcMode ? 800 : 700 }}>
+            {/* Grand Total — most prominent */}
+            <div className="flex flex-col items-center px-4 border-l min-w-[120px]" style={{ borderLeftColor: hcMode ? "#2d5a8e" : "#c7d2fe" }}>
+              <span className="acct-total-label text-[10px]" style={{ color: hcMode ? "#93c5fd" : "#1e3a5f", fontWeight: 700, fontSize: 11 }}>الإجمالي</span>
+              <span className="acct-grand-total tabular-nums leading-tight" style={{ fontSize: hcMode ? "20px" : "18px", fontWeight: 800, color: hcMode ? "#60a5fa" : "#1e3a5f" }}>
                 {fmt(totals.grand)}
-                <span className={cn("mr-1", !hcMode && "text-muted-foreground")} style={{ fontSize: "11px", fontWeight: 400, color: hcMode ? "#555" : undefined }}>ر.س</span>
+                <span style={{ fontSize: "11px", fontWeight: 400, color: hcMode ? "#6b9bc8" : "#64748b", marginRight: 3 }}>ر.س</span>
               </span>
             </div>
 
             {/* Payment Channel (CASH only) */}
             {paymentMethod === "cash" && !isPosted && (
-              <div className="flex flex-col items-center px-3 border-l min-w-[110px]">
-                <span className="text-[10px] text-muted-foreground">قناة الدفع</span>
+              <div className="flex flex-col items-center px-3 border-l min-w-[110px]" style={{ borderLeftColor: hcMode ? "#1e3a5f" : "#dde3ec" }}>
+                <span className="text-[10px]" style={{ color: hcMode ? "#94a3b8" : "#64748b", fontWeight: 600 }}>قناة الدفع</span>
                 <Select value={paymentChannel} onValueChange={(v) => setPaymentChannel(v as "cash" | "bank" | "card")}>
                   <SelectTrigger className="h-7 w-[100px] text-[11px] border-0 bg-transparent p-0 focus:ring-0">
                     <SelectValue />
@@ -1114,29 +1384,28 @@ export default function SalesCreate() {
 
             {/* Paid Amount (CASH only, editable) */}
             {paymentMethod === "cash" && (
-              <div className="flex flex-col items-center px-3 border-l min-w-[110px]">
-                <span className="text-[10px] text-muted-foreground">المبلغ المدفوع</span>
+              <div className="flex flex-col items-center px-3 border-l min-w-[110px]" style={{ borderLeftColor: hcMode ? "#1e3a5f" : "#dde3ec" }}>
+                <span className="text-[10px]" style={{ color: hcMode ? "#94a3b8" : "#64748b", fontWeight: 600 }}>المبلغ المدفوع</span>
                 {isPosted ? (
-                  <span className="text-[13px] font-medium tabular-nums text-blue-600">{fmt(totals.grand)}</span>
+                  <span className="text-[13px] font-medium tabular-nums" style={{ color: "#3b82f6" }}>{fmt(totals.grand)}</span>
                 ) : (
                   <input
-                    type="number"
-                    min={0}
-                    step={0.01}
+                    type="number" min={0} step={0.01}
                     value={paidAmount || ""}
                     placeholder={fmt(totals.grand)}
                     onChange={e => setPaidAmount(Number(e.target.value) || 0)}
-                    className="h-7 w-[95px] text-[13px] text-center border rounded px-1.5 bg-background tabular-nums text-blue-600 font-medium"
+                    className="h-7 w-[95px] text-[13px] text-center border rounded px-1.5 bg-background tabular-nums font-medium"
+                    style={{ color: "#3b82f6", borderColor: hcMode ? "#334155" : "#cbd5e1" }}
                   />
                 )}
               </div>
             )}
 
-            {/* Change (الصرف) - only when cash + channel=cash + paid > grand */}
+            {/* Change — only when cash + paid > grand */}
             {paymentMethod === "cash" && paymentChannel === "cash" && paidAmount > totals.grand && (
-              <div className="flex flex-col items-center px-3 border-l min-w-[90px]">
-                <span className="text-[10px] text-green-600 font-medium">الصرف</span>
-                <span className="text-[15px] font-bold text-green-600 tabular-nums">
+              <div className="flex flex-col items-center px-3 border-l min-w-[90px]" style={{ borderLeftColor: hcMode ? "#1e3a5f" : "#dde3ec" }}>
+                <span className="text-[10px]" style={{ color: "#4ade80", fontWeight: 700 }}>الصرف</span>
+                <span className="text-[15px] font-bold tabular-nums" style={{ color: "#4ade80" }}>
                   {fmt(paidAmount - totals.grand)}
                 </span>
               </div>
@@ -1144,9 +1413,9 @@ export default function SalesCreate() {
 
             {/* Remaining (credit) */}
             {paymentMethod === "credit" && (
-              <div className="flex flex-col items-center px-3 border-l min-w-[90px]">
-                <span className="text-[10px] text-muted-foreground">الباقي</span>
-                <span className="text-[13px] font-medium tabular-nums text-red-500">{fmt(totals.grand)}</span>
+              <div className="flex flex-col items-center px-3 border-l min-w-[90px]" style={{ borderLeftColor: hcMode ? "#1e3a5f" : "#dde3ec" }}>
+                <span className="text-[10px]" style={{ color: hcMode ? "#94a3b8" : "#64748b", fontWeight: 600 }}>الباقي</span>
+                <span className="text-[13px] font-medium tabular-nums" style={{ color: "#f87171" }}>{fmt(totals.grand)}</span>
               </div>
             )}
           </div>
@@ -1395,6 +1664,110 @@ export default function SalesCreate() {
         initialSearch={pickerInitialSearch}
         warehouseId={warehouseId}
       />
+
+      {/* §7 F7 Tax-Inclusive Price Helper */}
+      {showF7Helper && f7TargetLineIdx !== null && (
+        <div
+          dir="rtl"
+          style={{
+            position: "fixed", inset: 0, zIndex: 9000,
+            background: "rgba(0,0,0,0.4)",
+            display: "flex", alignItems: "center", justifyContent: "center"
+          }}
+          onClick={() => { setShowF7Helper(false); setF7GrossInput(""); }}>
+          <div
+            onClick={e => e.stopPropagation()}
+            style={{
+              background: hcMode ? "#0f172a" : "#fff",
+              border: `2px solid ${hcMode ? "#2563eb" : "#1e3a5f"}`,
+              borderRadius: 8, padding: "20px 24px", minWidth: 300,
+              boxShadow: "0 20px 60px rgba(0,0,0,0.4)"
+            }}>
+            {/* Header */}
+            <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 16 }}>
+              <span style={{ fontSize: 14, fontWeight: 700, color: hcMode ? "#e2e8f0" : "#1e3a5f" }}>
+                F7 — إدخال سعر شامل الضريبة
+              </span>
+            </div>
+
+            {/* Tax rate display */}
+            <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 8 }}>
+              <span style={{ fontSize: 12, color: hcMode ? "#94a3b8" : "#64748b" }}>نسبة الضريبة:</span>
+              <span style={{ fontSize: 13, fontWeight: 700, color: hcMode ? "#fbbf24" : "#d97706" }}>
+                {lines[f7TargetLineIdx]?.taxRate ?? 15}%
+              </span>
+            </div>
+
+            {/* Gross input */}
+            <label style={{ fontSize: 12, fontWeight: 600, color: hcMode ? "#94a3b8" : "#374151", display: "block", marginBottom: 4 }}>
+              السعر شامل الضريبة:
+            </label>
+            <input
+              ref={f7InputRef}
+              type="number" min={0} step={0.01}
+              value={f7GrossInput}
+              onChange={e => setF7GrossInput(e.target.value)}
+              onKeyDown={e => {
+                if (e.key === "Enter") applyF7(f7TargetLineIdx, f7GrossInput, lines[f7TargetLineIdx]?.taxRate ?? 15);
+                if (e.key === "Escape") { setShowF7Helper(false); setF7GrossInput(""); }
+              }}
+              autoFocus
+              placeholder="أدخل السعر الإجمالي..."
+              style={{
+                width: "100%", height: 38, fontSize: 18, fontWeight: 700,
+                border: `2px solid ${hcMode ? "#2563eb" : "#1e3a5f"}`,
+                borderRadius: 4, padding: "0 10px", textAlign: "center",
+                background: hcMode ? "#0a1628" : "#f0f6ff",
+                color: hcMode ? "#60a5fa" : "#1e3a5f", outline: "none",
+                boxSizing: "border-box", marginBottom: 12
+              }}
+            />
+
+            {/* Live calculation */}
+            {(() => {
+              const gross = parseFloat(f7GrossInput);
+              const taxRate = lines[f7TargetLineIdx]?.taxRate ?? 15;
+              if (!isFinite(gross) || gross <= 0) return (
+                <div style={{ height: 52, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                  <span style={{ fontSize: 12, color: hcMode ? "#334155" : "#94a3b8" }}>أدخل السعر للحساب</span>
+                </div>
+              );
+              const net = gross / (1 + taxRate / 100);
+              const tax = gross - net;
+              return (
+                <div style={{ background: hcMode ? "#0a1628" : "#f8faff", border: `1px solid ${hcMode ? "#1e3a5f" : "#dde6f0"}`, borderRadius: 4, padding: "10px 12px", marginBottom: 12 }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 5 }}>
+                    <span style={{ fontSize: 12, color: hcMode ? "#94a3b8" : "#64748b" }}>الضريبة ({taxRate}%):</span>
+                    <span style={{ fontSize: 13, fontWeight: 600, color: "#f59e0b" }}>{tax.toFixed(2)} ر.س</span>
+                  </div>
+                  <div style={{ display: "flex", justifyContent: "space-between", paddingTop: 6, borderTop: `1px solid ${hcMode ? "#1e3a5f" : "#e2e8f0"}` }}>
+                    <span style={{ fontSize: 13, fontWeight: 700, color: hcMode ? "#e2e8f0" : "#1e3a5f" }}>✓ السعر الصافي:</span>
+                    <span style={{ fontSize: 17, fontWeight: 800, color: hcMode ? "#4ade80" : "#16a34a" }}>{net.toFixed(2)} ر.س</span>
+                  </div>
+                </div>
+              );
+            })()}
+
+            {/* Buttons */}
+            <div style={{ display: "flex", gap: 8 }}>
+              <button
+                onClick={() => { setShowF7Helper(false); setF7GrossInput(""); }}
+                style={{ flex: 1, height: 34, fontSize: 13, background: hcMode ? "#1e293b" : "#f1f5f9", color: hcMode ? "#94a3b8" : "#475569", border: `1px solid ${hcMode ? "#334155" : "#cbd5e1"}`, borderRadius: 4, cursor: "pointer" }}>
+                إلغاء (Esc)
+              </button>
+              <button
+                onClick={() => applyF7(f7TargetLineIdx, f7GrossInput, lines[f7TargetLineIdx]?.taxRate ?? 15)}
+                disabled={!f7GrossInput || parseFloat(f7GrossInput) <= 0}
+                style={{ flex: 2, height: 34, fontSize: 13, fontWeight: 700, background: (f7GrossInput && parseFloat(f7GrossInput) > 0) ? (hcMode ? "#1e3a5f" : "#16a34a") : (hcMode ? "#0a1628" : "#e2e8f0"), color: (f7GrossInput && parseFloat(f7GrossInput) > 0) ? "#fff" : (hcMode ? "#334155" : "#94a3b8"), border: "none", borderRadius: 4, cursor: "pointer" }}>
+                تطبيق ↵ (Enter)
+              </button>
+            </div>
+            <div style={{ marginTop: 8, fontSize: 10, color: hcMode ? "#334155" : "#94a3b8", textAlign: "center" }}>
+              السعر المحفوظ دائماً قبل الضريبة — F7 أداة إدخال فقط
+            </div>
+          </div>
+        </div>
+      )}
     </ERPLayout>
   );
 }
