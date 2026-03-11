@@ -10,14 +10,9 @@ import ERPLayout from "@/components/ERPLayout";
 import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
-import { Separator } from "@/components/ui/separator";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { toast } from "sonner";
 import {
   Plus, Trash2, Save, CheckCircle, ArrowRight, Search, Package,
@@ -483,120 +478,219 @@ export default function PurchaseInvoice() {
     return () => window.removeEventListener("keydown", handler);
   }, [supplierId, warehouseId, lines, expenseLines, status, invoiceId]);
 
+  // ── Fast Entry state ──────────────────────────────────────────────────────
+  const [fastEntry, setFastEntry] = useState("");
+  const [fastQty, setFastQty] = useState(1);
+  const [fastLoading, setFastLoading] = useState(false);
+  const fastEntryRef = useRef<HTMLInputElement | null>(null);
+
+  // ── Fast Entry handler ────────────────────────────────────────────────────
+  const handleFastEntry = useCallback(async (raw: string, qty: number) => {
+    const trimmed = raw.trim();
+    if (!trimmed) return;
+    let term = trimmed;
+    let resolvedQty = qty;
+    const starIdx = trimmed.lastIndexOf("*");
+    if (starIdx > 0) {
+      const qtyPart = Number(trimmed.slice(starIdx + 1));
+      if (!isNaN(qtyPart) && qtyPart > 0) {
+        term = trimmed.slice(0, starIdx).trim();
+        resolvedQty = qtyPart;
+      }
+    }
+    setFastLoading(true);
+    try {
+      // Search via existing product list query
+      setProductSearch(term);
+      setActiveLineId(null);
+      setShowProductSearch(true);
+      setFastEntry("");
+      setFastQty(1);
+    } catch {
+      toast.error("خطأ في البحث السريع");
+    } finally {
+      setFastLoading(false);
+    }
+  }, []);
+
   const isPosted = status === "posted" || status === "reversed";
   const selectedSupplier = (suppliersData?.data || []).find((s: any) => s.id === supplierId);
 
   return (
     <ERPLayout>
-      <TooltipProvider>
-        <div className="flex flex-col h-full bg-background" dir="rtl">
-          {/* ── Top Bar ─────────────────────────────────────────────────────── */}
-          <div className="flex items-center justify-between px-4 py-2 border-b bg-card">
-            <div className="flex items-center gap-2">
-              <Button variant="ghost" size="sm" onClick={() => navigate("/purchases")}>
-                <ArrowRight className="h-4 w-4 ml-1" />
-                المشتريات
-              </Button>
-              <Separator orientation="vertical" className="h-5" />
-              <span className="font-semibold text-sm">
-                {isEdit ? `فاتورة مشتريات ${existingInvoice?.invoiceNumber || ""}` : "فاتورة مشتريات جديدة"}
-              </span>
-              <Badge variant={status === "posted" ? "default" : status === "reversed" ? "destructive" : "secondary"} className="text-xs">
-                {status === "posted" ? "مرحَّلة" : status === "reversed" ? "معكوسة" : "مسودة"}
-              </Badge>
-            </div>
-            {/* F-Key Toolbar */}
-            <div className="flex items-center gap-1">
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button variant="outline" size="sm" onClick={() => navigate("/purchases/new")} className="text-xs">
-                    <Plus className="h-3 w-3 ml-1" />F1 جديد
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>F1 - فاتورة جديدة</TooltipContent>
-              </Tooltip>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button variant="outline" size="sm" onClick={handleSaveDraft}
-                    disabled={saveDraftMutation.isPending || updateDraftMutation.isPending || isPosted}
-                    className="text-xs">
-                    <Save className="h-3 w-3 ml-1" />F2 حفظ
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>F2 / Ctrl+S - حفظ مسودة</TooltipContent>
-              </Tooltip>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button variant="outline" size="sm" onClick={() => setShowExpensesDrawer(v => !v)} className="text-xs">
-                    <DollarSign className="h-3 w-3 ml-1" />F5 مصاريف
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>F5 - درج المصاريف الإضافية</TooltipContent>
-              </Tooltip>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    size="sm"
-                    onClick={handlePost}
-                    disabled={postMutation.isPending || reverseAndRepostMutation.isPending}
-                    className={cn("text-xs", isPosted ? "bg-amber-600 hover:bg-amber-700" : "bg-green-600 hover:bg-green-700")}
-                  >
-                    {isPosted ? <RefreshCw className="h-3 w-3 ml-1" /> : <CheckCircle className="h-3 w-3 ml-1" />}
-                    {isPosted ? "F10 عكس وإعادة ترحيل" : "F10 ترحيل"}
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>F10 / Ctrl+Enter - ترحيل الفاتورة</TooltipContent>
-              </Tooltip>
-            </div>
-          </div>
+      <div className="flex flex-col h-full" dir="rtl" style={{ overflow: "hidden", background: "#f8fafc" }}>
 
-          {/* ── Header Fields ────────────────────────────────────────────────── */}
-          <div className="px-4 py-3 border-b bg-card/50">
-            <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3">
-              {/* Supplier */}
-              <div className="col-span-2 relative">
-                <Label className="text-xs text-muted-foreground mb-1 block">المورد (F6)</Label>
-                <div className="flex gap-1">
-                  <div className="relative flex-1">
-                    <Input
+        {/* ══ §1 STICKY NAVY ACTION BAR ══════════════════════════════════════ */}
+        <div style={{
+          background: "linear-gradient(135deg,#1e3a5f 0%,#0d2240 100%)",
+          borderBottom: "2px solid #0d2240",
+          height: 44, display: "flex", alignItems: "center", gap: 10,
+          padding: "0 14px", position: "sticky", top: 0, zIndex: 100, flexShrink: 0,
+        }}>
+          {/* Breadcrumb */}
+          <button onClick={() => navigate("/purchases")}
+            style={{ display: "flex", alignItems: "center", gap: 5, color: "#a8c4e0", fontSize: 12, background: "none", border: "none", cursor: "pointer", padding: "4px 8px", borderRadius: 4 }}>
+            <ArrowRight size={13} style={{ transform: "rotate(180deg)" }} />المشتريات
+          </button>
+          <div style={{ width: 1, height: 20, background: "#2d5a8e" }} />
+
+          {/* Title + Invoice# */}
+          <span style={{ color: "#e8f0fb", fontWeight: 700, fontSize: 13 }}>فاتورة مشتريات</span>
+          {existingInvoice?.invoiceNumber && (
+            <span style={{ fontSize: 11, fontFamily: "monospace", color: "#6b9bc8", border: "1px solid #2d5a8e", borderRadius: 3, padding: "1px 7px" }}>
+              {existingInvoice.invoiceNumber}
+            </span>
+          )}
+
+          {/* Status badge */}
+          {status === "posted" ? (
+            <span style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 11, color: "#4ade80", background: "rgba(74,222,128,0.12)", border: "1px solid rgba(74,222,128,0.3)", borderRadius: 10, padding: "2px 9px", fontWeight: 600 }}>
+              <CheckCircle size={11} />مرحَّلة
+            </span>
+          ) : status === "reversed" ? (
+            <span style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 11, color: "#f87171", background: "rgba(248,113,113,0.12)", border: "1px solid rgba(248,113,113,0.3)", borderRadius: 10, padding: "2px 9px", fontWeight: 600 }}>
+              <RefreshCw size={11} />معكوسة
+            </span>
+          ) : (
+            <span style={{ fontSize: 11, color: "#6b9bc8", border: "1px solid #2d5a8e", borderRadius: 10, padding: "2px 9px" }}>مسودة</span>
+          )}
+
+          <div style={{ flex: 1 }} />
+
+          {/* F-key hints */}
+          <div style={{ display: "flex", alignItems: "center", gap: 8, color: "#6b9bc8", fontSize: 11 }}>
+            {([["F1","جديد"],["F2","حفظ"],["F5","مصاريف"],["F10","ترحيل"],["Esc","رجوع"]] as [string,string][]).map(([k,l]) => (
+              <span key={k} style={{ display: "flex", alignItems: "center", gap: 3 }}>
+                <kbd style={{ background: "#162d4a", border: "1px solid #2d5a8e", borderRadius: 3, padding: "1px 5px", fontFamily: "monospace", fontSize: 10 }}>{k}</kbd>
+                <span>{l}</span>
+              </span>
+            ))}
+          </div>
+          <div style={{ width: 1, height: 20, background: "#2d5a8e" }} />
+
+          {/* Action buttons */}
+          <button onClick={() => navigate("/purchases/new")} title="F1"
+            style={{ display: "flex", alignItems: "center", gap: 5, color: "#a8c4e0", fontSize: 12, background: "none", border: "1px solid #2d5a8e", cursor: "pointer", padding: "5px 10px", borderRadius: 4 }}>
+            <Plus size={12} />جديد
+          </button>
+          <button onClick={handleSaveDraft} title="F2"
+            disabled={saveDraftMutation.isPending || updateDraftMutation.isPending || isPosted}
+            style={{ display: "flex", alignItems: "center", gap: 5, color: "#a8c4e0", fontSize: 12, background: "none", border: "1px solid #2d5a8e", cursor: isPosted ? "default" : "pointer", padding: "5px 10px", borderRadius: 4, opacity: isPosted ? 0.4 : 1 }}>
+            <Save size={12} />حفظ F2
+          </button>
+          <button onClick={() => setShowExpensesDrawer(v => !v)} title="F5"
+            style={{ display: "flex", alignItems: "center", gap: 5, color: showExpensesDrawer ? "#93c5fd" : "#a8c4e0", fontSize: 12, background: showExpensesDrawer ? "rgba(147,197,253,0.1)" : "none", border: `1px solid ${showExpensesDrawer ? "#3b82f6" : "#2d5a8e"}`, cursor: "pointer", padding: "5px 10px", borderRadius: 4 }}>
+            <DollarSign size={12} />مصاريف F5
+            {expenseLines.length > 0 && <span style={{ background: "#f59e0b", color: "#000", borderRadius: "50%", width: 16, height: 16, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 9, fontWeight: 700 }}>{expenseLines.length}</span>}
+          </button>
+          <button onClick={handlePost} title="F10"
+            disabled={postMutation.isPending || reverseAndRepostMutation.isPending}
+            style={{
+              display: "flex", alignItems: "center", gap: 6,
+              color: "#fff", fontSize: 12, fontWeight: 700,
+              background: isPosted ? "#b45309" : "#16a34a",
+              border: "none", cursor: "pointer", padding: "6px 16px", borderRadius: 4,
+              opacity: (postMutation.isPending || reverseAndRepostMutation.isPending) ? 0.7 : 1
+            }}>
+            {isPosted ? <RefreshCw size={13} /> : <CheckCircle size={13} />}
+            {isPosted ? "عكس وإعادة ترحيل F10" : "ترحيل F10"}
+          </button>
+        </div>
+
+        {/* ══ §2 SUPPLIER / HEADER PANEL ═════════════════════════════════════ */}
+        <div style={{ background: "#f0f6ff", borderBottom: "1px solid #dde6f0", flexShrink: 0 }}>
+
+          {/* Posted warning banner */}
+          {isPosted && (
+            <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "5px 14px", background: "rgba(180,83,9,0.08)", borderBottom: "1px solid rgba(180,83,9,0.15)" }}>
+              <AlertTriangle size={13} color="#b45309" />
+              <span style={{ fontSize: 11, color: "#b45309", fontWeight: 600 }}>الفاتورة مرحَّلة — لتعديلها اضغط F10 لعكسها مع الحفاظ على سجل المراجعة</span>
+            </div>
+          )}
+
+          {/* Header fields row */}
+          <div style={{ display: "flex", alignItems: "stretch", minHeight: 44 }}>
+
+            {/* Supplier block */}
+            <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "4px 14px", borderLeft: "1px solid #dde6f0", minWidth: 280, position: "relative" }}>
+              <div style={{ display: "flex", flexDirection: "column", gap: 1, flex: 1 }}>
+                <span className="erp-label">المورد</span>
+                {isPosted ? (
+                  <span className="erp-value" style={{ fontWeight: 700, color: "#1e3a5f" }}>{selectedSupplier?.nameAr || "—"}</span>
+                ) : (
+                  <div style={{ position: "relative" }}>
+                    <input
                       ref={supplierSearchRef}
                       value={supplierId ? (selectedSupplier?.nameAr || "") : supplierSearch}
                       onChange={e => { setSupplierSearch(e.target.value); setSupplierId(null); setShowSupplierSearch(true); }}
                       onFocus={() => setShowSupplierSearch(true)}
                       placeholder="اختر المورد..."
-                      className="text-sm h-8"
-                      disabled={isPosted}
+                      className="erp-input"
+                      style={{ width: 200 }}
                     />
                     {showSupplierSearch && !supplierId && (
-                      <div className="absolute top-full right-0 z-50 w-full bg-popover border rounded-md shadow-lg max-h-48 overflow-y-auto">
+                      <div style={{ position: "absolute", top: "100%", right: 0, zIndex: 200, width: 260, background: "#fff", border: "1px solid #dde6f0", borderRadius: 4, boxShadow: "0 8px 24px rgba(0,0,0,0.12)", maxHeight: 200, overflowY: "auto" }}>
                         {searchSuppliers.map((s: any) => (
-                          <button key={s.id} className="w-full text-right px-3 py-2 text-sm hover:bg-accent"
-                            onClick={() => { setSupplierId(s.id); setShowSupplierSearch(false); setSupplierSearch(""); }}>
-                            <div className="font-medium">{s.nameAr}</div>
-                            {s.phone && <div className="text-xs text-muted-foreground">{s.phone}</div>}
+                          <button key={s.id} style={{ width: "100%", textAlign: "right", padding: "8px 12px", fontSize: 13, background: "none", border: "none", cursor: "pointer", borderBottom: "1px solid #f1f5f9" }}
+                            onMouseDown={() => { setSupplierId(s.id); setShowSupplierSearch(false); setSupplierSearch(""); }}>
+                            <div style={{ fontWeight: 600, color: "#1e293b" }}>{s.nameAr}</div>
+                            {s.phone && <div style={{ fontSize: 11, color: "#94a3b8" }}>{s.phone}</div>}
                           </button>
                         ))}
-                        {searchSuppliers.length === 0 && (
-                          <div className="px-3 py-2 text-sm text-muted-foreground">لا توجد نتائج</div>
-                        )}
+                        {searchSuppliers.length === 0 && <div style={{ padding: "10px 12px", fontSize: 12, color: "#94a3b8" }}>لا توجد نتائج</div>}
                       </div>
                     )}
                   </div>
-                  {supplierId && (
-                    <Button variant="ghost" size="sm" className="h-8 px-2" onClick={() => setShowSupplierPanel(v => !v)}>
-                      <Building2 className="h-3.5 w-3.5" />
-                    </Button>
-                  )}
-                </div>
+                )}
               </div>
+              {supplierId && (
+                <button onClick={() => setShowSupplierPanel(v => !v)} title="تفاصيل المورد"
+                  style={{ height: 26, padding: "0 8px", fontSize: 11, color: showSupplierPanel ? "#3b82f6" : "#6b9bc8", background: showSupplierPanel ? "rgba(59,130,246,0.1)" : "none", border: `1px solid ${showSupplierPanel ? "#3b82f6" : "#dde6f0"}`, borderRadius: 4, cursor: "pointer", whiteSpace: "nowrap" }}>
+                  {showSupplierPanel ? "▲ تفاصيل" : "▼ تفاصيل"}
+                </button>
+              )}
+            </div>
 
-              {/* Payment Method */}
-              <div>
-                <Label className="text-xs text-muted-foreground mb-1 block">طريقة الدفع</Label>
+            {/* Date block */}
+            <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "4px 12px", borderLeft: "1px solid #dde6f0" }}>
+              <div style={{ display: "flex", flexDirection: "column", gap: 1 }}>
+                <span className="erp-label">تاريخ الفاتورة</span>
+                <input type="date" value={invoiceDate} onChange={e => setInvoiceDate(e.target.value)}
+                  disabled={isPosted} className="erp-input" style={{ width: 130 }} />
+              </div>
+              {paymentMethod === "credit" && (
+                <>
+                  <div style={{ width: 1, height: 24, background: "#dde6f0" }} />
+                  <div style={{ display: "flex", flexDirection: "column", gap: 1 }}>
+                    <span className="erp-label">تاريخ الاستحقاق</span>
+                    <input type="date" value={dueDate} onChange={e => setDueDate(e.target.value)}
+                      disabled={isPosted} className="erp-input" style={{ width: 130 }} />
+                  </div>
+                </>
+              )}
+            </div>
+
+            {/* Warehouse block */}
+            <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "4px 12px", borderLeft: "1px solid #dde6f0" }}>
+              <div style={{ display: "flex", flexDirection: "column", gap: 1 }}>
+                <span className="erp-label">المستودع</span>
+                <Select value={warehouseId?.toString() || ""} onValueChange={(v) => setWarehouseId(Number(v))} disabled={isPosted}>
+                  <SelectTrigger className="erp-input" style={{ width: 120 }}><SelectValue placeholder="اختر..." /></SelectTrigger>
+                  <SelectContent>
+                    {(warehousesData || []).map((w: any) => (
+                      <SelectItem key={w.id} value={w.id.toString()}>{w.nameAr}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            {/* Payment + Supplier Ref block */}
+            <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "4px 12px", borderLeft: "1px solid #dde6f0" }}>
+              <div style={{ display: "flex", flexDirection: "column", gap: 1 }}>
+                <span className="erp-label">طريقة الدفع</span>
                 <Select value={paymentMethod} onValueChange={(v) => setPaymentMethod(v as PaymentMethod)} disabled={isPosted}>
-                  <SelectTrigger className="h-8 text-sm">
-                    <SelectValue />
-                  </SelectTrigger>
+                  <SelectTrigger className="erp-input" style={{ width: 90 }}><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="cash">نقدي</SelectItem>
                     <SelectItem value="credit">آجل</SelectItem>
@@ -606,276 +700,279 @@ export default function PurchaseInvoice() {
                   </SelectContent>
                 </Select>
               </div>
-
-              {/* Warehouse */}
-              <div>
-                <Label className="text-xs text-muted-foreground mb-1 block">المستودع</Label>
-                <Select value={warehouseId?.toString() || ""} onValueChange={(v) => setWarehouseId(Number(v))} disabled={isPosted}>
-                  <SelectTrigger className="h-8 text-sm">
-                    <SelectValue placeholder="اختر..." />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {(warehousesData || []).map((w: any) => (
-                      <SelectItem key={w.id} value={w.id.toString()}>{w.nameAr}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-
-              {/* Invoice Date */}
-              <div>
-                <Label className="text-xs text-muted-foreground mb-1 block">تاريخ الفاتورة</Label>
-                <Input type="date" value={invoiceDate} onChange={e => setInvoiceDate(e.target.value)}
-                  className="h-8 text-sm" disabled={isPosted} />
-              </div>
-
-              {/* Due Date (credit only) */}
-              {paymentMethod === "credit" && (
-                <div>
-                  <Label className="text-xs text-muted-foreground mb-1 block">تاريخ الاستحقاق</Label>
-                  <Input type="date" value={dueDate} onChange={e => setDueDate(e.target.value)}
-                    className="h-8 text-sm" disabled={isPosted} />
-                </div>
-              )}
-
-              {/* Supplier Invoice # */}
-              <div>
-                <Label className="text-xs text-muted-foreground mb-1 block">رقم فاتورة المورد</Label>
-                <Input value={supplierInvoiceNumber} onChange={e => setSupplierInvoiceNumber(e.target.value)}
-                  placeholder="اختياري" className="h-8 text-sm" disabled={isPosted} />
+              <div style={{ width: 1, height: 24, background: "#dde6f0" }} />
+              <div style={{ display: "flex", flexDirection: "column", gap: 1 }}>
+                <span className="erp-label">رقم فاتورة المورد</span>
+                <input value={supplierInvoiceNumber} onChange={e => setSupplierInvoiceNumber(e.target.value)}
+                  placeholder="اختياري" disabled={isPosted} className="erp-input" style={{ width: 120 }} />
               </div>
             </div>
 
-            {/* Posted warning */}
-            {isPosted && (
-              <div className="mt-2 flex items-center gap-2 text-amber-600 text-xs bg-amber-50 dark:bg-amber-950/20 px-3 py-1.5 rounded">
-                <AlertTriangle className="h-3.5 w-3.5 flex-shrink-0" />
-                الفاتورة مرحَّلة. لتعديلها اضغط F10 لعكسها وإعادة ترحيلها مع الحفاظ على سجل المراجعة.
-              </div>
-            )}
+            {/* Lines count */}
+            <div style={{ display: "flex", alignItems: "center", padding: "0 14px", marginRight: "auto" }}>
+              <span style={{ fontSize: 11, color: "#94a3b8" }}>{lines.length} صنف</span>
+            </div>
           </div>
 
-          {/* ── Main Content ─────────────────────────────────────────────────── */}
-          <div className="flex flex-1 overflow-hidden">
-            {/* Item Grid */}
-            <div className="flex-1 overflow-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow className="text-xs bg-muted/40">
-                    <TableHead className="w-8 text-center">#</TableHead>
-                    <TableHead className="w-32">كود الصنف</TableHead>
-                    <TableHead className="min-w-[180px]">اسم الصنف</TableHead>
-                    <TableHead className="w-24">الوحدة (F7)</TableHead>
-                    <TableHead className="w-24">الكمية</TableHead>
-                    <TableHead className="w-28">سعر الوحدة</TableHead>
-                    <TableHead className="w-20">خصم% (F9)</TableHead>
-                    <TableHead className="w-24">نوع VAT</TableHead>
-                    <TableHead className="w-24">VAT</TableHead>
-                    <TableHead className="w-28">الإجمالي</TableHead>
-                    {!isPosted && <TableHead className="w-8"></TableHead>}
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {lines.map((line, idx) => (
-                    <TableRow key={line.id} className={cn("text-sm", !line.productId && "bg-amber-50/30 dark:bg-amber-950/10")}>
-                      <TableCell className="text-center text-muted-foreground text-xs">{idx + 1}</TableCell>
-                      {/* Item search */}
-                      <TableCell>
+          {/* Supplier Details Expansion Panel */}
+          {showSupplierPanel && supplierDetails && (
+            <div style={{ display: "flex", alignItems: "flex-start", gap: 24, padding: "10px 14px", borderTop: "1px solid #dde6f0", background: "#f8faff" }}>
+              <button onClick={() => setShowSupplierPanel(false)}
+                style={{ marginRight: "auto", fontSize: 11, color: "#94a3b8", background: "none", border: "none", cursor: "pointer" }}>✕ إغلاق</button>
+              <div style={{ display: "flex", flexDirection: "column", gap: 4, minWidth: 140 }}>
+                <span style={{ fontSize: 10, fontWeight: 700, color: "#64748b" }}>رصيد AP</span>
+                <span style={{ fontSize: 13, fontWeight: 700, color: "#1e3a5f" }}>{formatCurrency(supplierDetails.apBalance)}</span>
+              </div>
+              <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+                <span style={{ fontSize: 10, fontWeight: 700, color: "#64748b" }}>حد الائتمان</span>
+                <span style={{ fontSize: 13, color: "#1e293b" }}>{formatCurrency(supplierDetails.creditLimit)}</span>
+              </div>
+              <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+                <span style={{ fontSize: 10, fontWeight: 700, color: "#64748b" }}>أيام الائتمان</span>
+                <span style={{ fontSize: 13, color: "#1e293b" }}>{supplierDetails.creditDays} يوم</span>
+              </div>
+              <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+                <span style={{ fontSize: 10, fontWeight: 700, color: "#64748b" }}>تقادم الديون</span>
+                <div style={{ display: "flex", gap: 8, fontSize: 11 }}>
+                  {supplierDetails.aging.current30 > 0 && <span style={{ color: "#16a34a" }}>0-30: {formatCurrency(supplierDetails.aging.current30)}</span>}
+                  {supplierDetails.aging.days3160 > 0 && <span style={{ color: "#d97706" }}>31-60: {formatCurrency(supplierDetails.aging.days3160)}</span>}
+                  {supplierDetails.aging.days6190 > 0 && <span style={{ color: "#dc2626" }}>61-90: {formatCurrency(supplierDetails.aging.days6190)}</span>}
+                  {supplierDetails.aging.over90 > 0 && <span style={{ color: "#7f1d1d", fontWeight: 700 }}>+90: {formatCurrency(supplierDetails.aging.over90)}</span>}
+                </div>
+              </div>
+              {supplierDetails.recentPrices?.length > 0 && (
+                <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+                  <span style={{ fontSize: 10, fontWeight: 700, color: "#64748b" }}>آخر أسعار شراء</span>
+                  <div style={{ display: "flex", gap: 12 }}>
+                    {supplierDetails.recentPrices.slice(0, 4).map((p: any, i: number) => (
+                      <div key={i} style={{ fontSize: 11 }}>
+                        <div style={{ fontWeight: 600, color: "#1e293b", maxWidth: 100, overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" }}>{p.productName}</div>
+                        <div style={{ color: "#64748b" }}>{formatCurrency(p.unitCost)} · {p.invoiceNumber}</div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* ══ §3 FAST ENTRY LINE ═════════════════════════════════════════════ */}
+        {!isPosted && (
+          <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "5px 12px", background: "#eef2f7", borderBottom: "1px solid #dde6f0", flexShrink: 0 }}>
+            <span style={{ fontSize: 11, fontWeight: 700, color: "#1e3a5f", whiteSpace: "nowrap", minWidth: 68 }}>إدخال سريع</span>
+            <input
+              ref={fastEntryRef}
+              type="text"
+              value={fastEntry}
+              onChange={e => setFastEntry(e.target.value)}
+              onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); handleFastEntry(fastEntry, fastQty); } }}
+              placeholder="باركود أو كود أو اسم الصنف... (أو: كود*كمية)"
+              disabled={fastLoading}
+              style={{ flex: 1, maxWidth: 400, height: 30, fontSize: 13, padding: "0 10px", border: "1px solid #b8cee4", borderRadius: 4, background: "#fff", color: "#111", outline: "none", boxSizing: "border-box" }}
+            />
+            <span style={{ fontSize: 11, color: "#64748b" }}>كمية:</span>
+            <input type="number" min={1} step={1} value={fastQty}
+              onChange={e => setFastQty(Math.max(1, Number(e.target.value) || 1))}
+              onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); handleFastEntry(fastEntry, fastQty); } }}
+              style={{ width: 60, height: 30, fontSize: 13, textAlign: "center", border: "1px solid #b8cee4", borderRadius: 4, background: "#fff", color: "#111", padding: "0 4px" }}
+            />
+            <button onClick={() => handleFastEntry(fastEntry, fastQty)}
+              disabled={fastLoading || !fastEntry.trim()}
+              style={{ height: 30, padding: "0 14px", fontSize: 12, fontWeight: 600, background: fastEntry.trim() ? "#2563eb" : "#e2e8f0", color: fastEntry.trim() ? "#fff" : "#94a3b8", border: "none", borderRadius: 4, cursor: fastEntry.trim() ? "pointer" : "default", whiteSpace: "nowrap" }}>
+              إضافة ↵
+            </button>
+            <span style={{ fontSize: 10, color: "#94a3b8", whiteSpace: "nowrap" }}>كود*3 = كمية 3</span>
+          </div>
+        )}
+
+        {/* ══ MAIN CONTENT: Grid + Supplier Panel ════════════════════════════ */}
+        <div style={{ flex: 1, display: "flex", overflow: "hidden" }}>
+
+          {/* ══ §4 MAIN PURCHASE LINES GRID ════════════════════════════════ */}
+          <div style={{ flex: 1, overflowY: "auto", display: "flex", flexDirection: "column" }}>
+            <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13, tableLayout: "fixed" }}>
+              <colgroup>
+                <col style={{ width: 36 }} />
+                <col style={{ width: 110 }} />
+                <col />
+                <col style={{ width: 110 }} />
+                <col style={{ width: 90 }} />
+                <col style={{ width: 120 }} />
+                <col style={{ width: 80 }} />
+                <col style={{ width: 100 }} />
+                <col style={{ width: 90 }} />
+                <col style={{ width: 110 }} />
+                {!isPosted && <col style={{ width: 36 }} />}
+              </colgroup>
+              <thead style={{ position: "sticky", top: 0, zIndex: 10 }}>
+                <tr style={{ background: "#1e3a5f", color: "#e2e8f0", borderBottom: "2px solid #0d2240" }}>
+                  {["#","كود الصنف","اسم الصنف","الوحدة F7","الكمية","سعر الوحدة","خصم%","نوع VAT","VAT","الإجمالي"].map((h,i) => (
+                    <th key={i} style={{ padding: "8px 6px", textAlign: i <= 2 ? (i===0?"center":"right") : "center", fontSize: 12, fontWeight: 700 }}>{h}</th>
+                  ))}
+                  {!isPosted && <th style={{ padding: "8px 4px" }} />}
+                </tr>
+              </thead>
+              <tbody>
+                {lines.map((line, idx) => {
+                  const isActive = activeLineId === line.id;
+                  const isEven = idx % 2 === 0;
+                  return (
+                    <tr key={line.id}
+                      onClick={() => setActiveLineId(line.id)}
+                      style={{
+                        background: isActive ? "rgba(37,99,235,0.07)" : (isEven ? "#f8fafc" : "#fff"),
+                        borderBottom: "1px solid #e9eef5",
+                        borderRight: isActive ? "3px solid #2563eb" : "3px solid transparent",
+                        cursor: "pointer"
+                      }}>
+                      <td style={{ padding: "6px 4px", textAlign: "center", fontSize: 11, color: "#94a3b8" }}>{idx + 1}</td>
+
+                      {/* Item Code / Search */}
+                      <td style={{ padding: "4px 6px" }}>
                         <button
-                          className={cn(
-                            "w-full text-right text-xs px-2 py-1 rounded border",
-                            "hover:bg-accent focus:outline-none focus:ring-1 focus:ring-ring",
-                            isPosted && "pointer-events-none opacity-70"
-                          )}
+                          style={{ width: "100%", textAlign: "right", fontSize: 12, padding: "4px 6px", background: line.productCode ? "transparent" : "#fff7ed", border: `1px solid ${line.productCode ? "#e2e8f0" : "#fed7aa"}`, borderRadius: 3, cursor: isPosted ? "default" : "pointer", color: line.productCode ? "#1e293b" : "#94a3b8", fontFamily: "monospace" }}
                           onClick={() => !isPosted && openProductSearch(line.id)}
-                          disabled={isPosted}
-                        >
-                          {line.productCode || <span className="text-muted-foreground">F6 بحث</span>}
+                          disabled={isPosted}>
+                          {line.productCode || "F6 بحث"}
                         </button>
-                      </TableCell>
-                      <TableCell>
-                        <div className="text-sm font-medium">{line.productName || "—"}</div>
-                        {line.onHandQty > 0 && (
-                          <div className="text-xs text-muted-foreground">رصيد: {line.onHandQty}</div>
-                        )}
-                      </TableCell>
+                      </td>
+
+                      {/* Item Name */}
+                      <td style={{ padding: "4px 8px" }}>
+                        <div style={{ fontSize: 13, fontWeight: 600, color: "#1e293b", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                          {line.productName || "—"}
+                        </div>
+                        {line.onHandQty > 0 && <div style={{ fontSize: 10, color: "#16a34a" }}>رصيد: {line.onHandQty}</div>}
+                      </td>
+
                       {/* Unit */}
-                      <TableCell>
+                      <td style={{ padding: "4px 6px", textAlign: "center" }}>
                         <button
-                          className={cn(
-                            "w-full text-right text-xs px-2 py-1 rounded border",
-                            "hover:bg-accent focus:outline-none",
-                            isPosted && "pointer-events-none opacity-70"
-                          )}
+                          style={{ width: "100%", fontSize: 12, padding: "4px 6px", background: "transparent", border: "1px solid #e2e8f0", borderRadius: 3, cursor: (!isPosted && line.availableUnits.length > 1) ? "pointer" : "default", color: "#475569" }}
                           onClick={() => !isPosted && line.availableUnits.length > 1 && setShowUnitDialog({ lineId: line.id })}
-                          disabled={isPosted}
-                        >
+                          disabled={isPosted}>
                           {line.unitName || "—"}
                         </button>
-                      </TableCell>
+                      </td>
+
                       {/* Qty */}
-                      <TableCell>
+                      <td style={{ padding: "4px 6px" }}>
                         <Input
                           ref={el => { qtyRefs.current[line.id] = el; }}
                           type="number"
                           value={line.qty || ""}
                           onChange={e => updateLine(line.id, "qty", Number(e.target.value))}
                           onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); addNewLine(); } }}
-                          className="h-7 text-sm text-center w-20"
+                          className="h-7 text-sm text-center"
+                          style={{ width: "100%" }}
                           min={0}
                           disabled={isPosted}
                         />
-                      </TableCell>
+                      </td>
+
                       {/* Unit Cost */}
-                      <TableCell>
+                      <td style={{ padding: "4px 6px" }}>
                         <Input
                           type="number"
                           value={line.unitCost || ""}
                           onChange={e => updateLine(line.id, "unitCost", Number(e.target.value))}
-                          className="h-7 text-sm text-center w-24"
-                          min={0}
-                          step={0.01}
+                          className="h-7 text-sm text-center"
+                          style={{ width: "100%" }}
+                          min={0} step={0.01}
                           disabled={isPosted}
                         />
-                      </TableCell>
-                      {/* Discount */}
-                      <TableCell>
+                      </td>
+
+                      {/* Discount% */}
+                      <td style={{ padding: "4px 6px" }}>
                         <Input
                           type="number"
                           value={line.discountPercent || ""}
                           onChange={e => updateLine(line.id, "discountPercent", Number(e.target.value))}
-                          className="h-7 text-sm text-center w-16"
-                          min={0}
-                          max={100}
+                          className="h-7 text-sm text-center"
+                          style={{ width: "100%" }}
+                          min={0} max={100}
                           disabled={isPosted}
                         />
-                      </TableCell>
+                      </td>
+
                       {/* VAT Type */}
-                      <TableCell>
-                        <Select
-                          value={line.vatType}
-                          onValueChange={v => updateLine(line.id, "vatType", v as VatType)}
-                          disabled={isPosted}
-                        >
-                          <SelectTrigger className="h-7 text-xs w-24">
-                            <SelectValue />
-                          </SelectTrigger>
+                      <td style={{ padding: "4px 4px" }}>
+                        <Select value={line.vatType} onValueChange={v => updateLine(line.id, "vatType", v as VatType)} disabled={isPosted}>
+                          <SelectTrigger className="h-7 text-xs" style={{ width: "100%" }}><SelectValue /></SelectTrigger>
                           <SelectContent>
                             {Object.entries(VAT_LABELS).map(([k, v]) => (
                               <SelectItem key={k} value={k}>{v}</SelectItem>
                             ))}
                           </SelectContent>
                         </Select>
-                      </TableCell>
+                      </td>
+
                       {/* VAT Amount */}
-                      <TableCell className="text-left text-xs text-muted-foreground">
+                      <td style={{ padding: "6px 6px", textAlign: "center", fontSize: 12, color: "#3b82f6", fontFamily: "monospace" }}>
                         {formatCurrency(line.vatAmount)}
-                      </TableCell>
+                      </td>
+
                       {/* Line Total */}
-                      <TableCell className="text-left font-medium text-sm">
+                      <td style={{ padding: "6px 6px", textAlign: "center", fontFamily: "monospace", fontSize: 13, fontWeight: 700, color: "#1e3a5f" }}>
                         {formatCurrency(line.netTotal)}
-                      </TableCell>
+                      </td>
+
                       {/* Delete */}
                       {!isPosted && (
-                        <TableCell>
-                          <Button variant="ghost" size="sm" className="h-6 w-6 p-0 text-destructive hover:text-destructive"
-                            onClick={() => deleteLine(line.id)}>
-                            <Trash2 className="h-3.5 w-3.5" />
-                          </Button>
-                        </TableCell>
+                        <td style={{ padding: "4px 2px", textAlign: "center" }}>
+                          <button onClick={e => { e.stopPropagation(); deleteLine(line.id); }}
+                            style={{ width: 24, height: 24, display: "flex", alignItems: "center", justifyContent: "center", background: "none", border: "none", cursor: "pointer", color: "#ef4444", borderRadius: 3 }}>
+                            <Trash2 size={13} />
+                          </button>
+                        </td>
                       )}
-                    </TableRow>
-                  ))}
-                  {/* Add line row */}
-                  {!isPosted && (
-                    <TableRow>
-                      <TableCell colSpan={11}>
-                        <Button variant="ghost" size="sm" className="text-xs text-muted-foreground w-full justify-start"
-                          onClick={addNewLine}>
-                          <Plus className="h-3.5 w-3.5 ml-1" />
-                          إضافة صنف جديد (أو اضغط Enter في حقل الكمية)
-                        </Button>
-                      </TableCell>
-                    </TableRow>
-                  )}
-                </TableBody>
-              </Table>
-            </div>
+                    </tr>
+                  );
+                })}
 
-            {/* Supplier Details Panel */}
-            {showSupplierPanel && supplierDetails && (
-              <div className="w-64 border-r bg-card/80 overflow-y-auto p-3 text-sm flex-shrink-0">
-                <div className="flex items-center justify-between mb-3">
-                  <span className="font-semibold text-sm">تفاصيل المورد</span>
-                  <Button variant="ghost" size="sm" className="h-6 w-6 p-0" onClick={() => setShowSupplierPanel(false)}>
-                    <X className="h-3.5 w-3.5" />
-                  </Button>
-                </div>
-                <div className="space-y-2">
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground text-xs">رصيد AP</span>
-                    <span className="font-medium text-xs">{formatCurrency(supplierDetails.apBalance)}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground text-xs">حد الائتمان</span>
-                    <span className="text-xs">{formatCurrency(supplierDetails.creditLimit)}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground text-xs">أيام الائتمان</span>
-                    <span className="text-xs">{supplierDetails.creditDays} يوم</span>
-                  </div>
-                  <Separator className="my-2" />
-                  <div className="text-xs font-medium mb-1">تقادم الديون</div>
-                  <div className="space-y-1 text-xs">
-                    <div className="flex justify-between"><span className="text-muted-foreground">0-30 يوم</span><span>{formatCurrency(supplierDetails.aging.current30)}</span></div>
-                    <div className="flex justify-between"><span className="text-muted-foreground">31-60 يوم</span><span>{formatCurrency(supplierDetails.aging.days3160)}</span></div>
-                    <div className="flex justify-between"><span className="text-muted-foreground">61-90 يوم</span><span>{formatCurrency(supplierDetails.aging.days6190)}</span></div>
-                    <div className="flex justify-between text-destructive"><span>+90 يوم</span><span>{formatCurrency(supplierDetails.aging.over90)}</span></div>
-                  </div>
-                  {supplierDetails.recentPrices.length > 0 && (
-                    <>
-                      <Separator className="my-2" />
-                      <div className="text-xs font-medium mb-1">آخر أسعار شراء</div>
-                      <div className="space-y-1">
-                        {supplierDetails.recentPrices.slice(0, 5).map((p: any, i: number) => (
-                          <div key={i} className="text-xs">
-                            <div className="font-medium truncate">{p.productName}</div>
-                            <div className="flex justify-between text-muted-foreground">
-                              <span>{formatCurrency(p.unitCost)}</span>
-                              <span>{p.invoiceNumber}</span>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    </>
-                  )}
-                </div>
-              </div>
-            )}
+                {/* Add line row */}
+                {!isPosted && (
+                  <tr>
+                    <td colSpan={11} style={{ padding: "4px 8px" }}>
+                      <button onClick={addNewLine}
+                        style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 11, color: "#64748b", background: "none", border: "none", cursor: "pointer", padding: "4px 8px" }}>
+                        <Plus size={13} />إضافة صنف جديد (أو اضغط Enter في حقل الكمية)
+                      </button>
+                    </td>
+                  </tr>
+                )}
+
+                {lines.length === 0 && (
+                  <tr>
+                    <td colSpan={11} style={{ textAlign: "center", padding: 32, color: "#94a3b8", fontSize: 13 }}>
+                      <Package size={28} color="#cbd5e1" style={{ display: "block", margin: "0 auto 8px" }} />
+                      ابدأ بإدخال الأصناف من حقل الإدخال السريع أعلاه أو اضغط "إضافة صنف"
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
           </div>
+        </div>
 
-          {/* ── Expenses Drawer (Landing Cost Engine) ─────────────────────── */}
-          {showExpensesDrawer && (
-            <div className="border-t bg-card/80 px-4 py-3 space-y-3">
-              {/* Header row */}
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <span className="font-semibold text-sm">تكاليف الإنزال (Landing Cost)</span>
-                  {/* Allocation Mode Toggle */}
-                  <div className="flex items-center gap-1 bg-muted rounded p-0.5">
-                    <button
-                      className={cn("px-2 py-0.5 rounded text-xs font-medium transition-colors",
-                        allocationMode === "auto" ? "bg-background shadow text-foreground" : "text-muted-foreground")}
-                      onClick={() => { setAllocationMode("auto"); setShowManualGrid(false); }}
-                      disabled={isPosted}>
-                      تلقائي
-                    </button>
-                    <button
-                      className={cn("px-2 py-0.5 rounded text-xs font-medium transition-colors",
-                        allocationMode === "manual" ? "bg-background shadow text-foreground" : "text-muted-foreground")}
-                      onClick={() => {
-                        setAllocationMode("manual");
-                        // Initialize manual allocations from current auto allocation
+        {/* ══ §6 ADDITIONAL COSTS / EXPENSE ALLOCATION ═══════════════════════ */}
+        {showExpensesDrawer && (
+          <div style={{ background: "#f8fafc", borderTop: "2px solid #1e3a5f", flexShrink: 0 }}>
+            {/* Expenses header */}
+            <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "8px 14px", borderBottom: "1px solid #dde6f0", background: "#f0f6ff" }}>
+              <span style={{ fontSize: 13, fontWeight: 700, color: "#1e3a5f" }}>تكاليف الإنزال — Landing Cost</span>
+              {/* Allocation mode toggle */}
+              <div style={{ display: "flex", alignItems: "center", gap: 2, background: "#e2e8f0", borderRadius: 4, padding: 2 }}>
+                {(["auto","manual"] as const).map(mode => (
+                  <button key={mode}
+                    style={{ padding: "3px 10px", fontSize: 11, fontWeight: 600, borderRadius: 3, border: "none", cursor: isPosted ? "default" : "pointer", background: allocationMode === mode ? "#fff" : "transparent", color: allocationMode === mode ? "#1e3a5f" : "#64748b", boxShadow: allocationMode === mode ? "0 1px 3px rgba(0,0,0,0.1)" : "none" }}
+                    onClick={() => {
+                      if (isPosted) return;
+                      setAllocationMode(mode);
+                      if (mode === "manual") {
+                        setShowManualGrid(true);
                         const totalCap = expenseLines.filter(e => e.capitalize).reduce((s, e) => s + e.amount, 0);
                         const totalVal = lines.reduce((s, l) => s + l.lineTotal, 0);
                         setManualAllocations(lines.map(l => ({
@@ -885,225 +982,201 @@ export default function PurchaseInvoice() {
                           manualAllocatedAmount: totalVal > 0 ? (l.lineTotal / totalVal) * totalCap : totalCap / Math.max(lines.length, 1),
                           manualAllocatedPercent: totalVal > 0 ? (l.lineTotal / totalVal) * 100 : 100 / Math.max(lines.length, 1),
                         })));
-                        setShowManualGrid(true);
-                      }}
-                      disabled={isPosted}>
-                      يدوي
-                    </button>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2">
-                  {!isPosted && (
-                    <Button variant="outline" size="sm" className="text-xs h-7" onClick={addExpenseLine}>
-                      <Plus className="h-3 w-3 ml-1" />إضافة مصروف
-                    </Button>
-                  )}
-                  <Button variant="ghost" size="sm" className="h-7 w-7 p-0" onClick={() => setShowExpensesDrawer(false)}>
-                    <X className="h-3.5 w-3.5" />
-                  </Button>
-                </div>
-              </div>
-
-              {/* Expense Lines Table */}
-              <div className="space-y-1.5">
-                {/* Column headers */}
-                <div className="grid grid-cols-[120px_1fr_100px_60px_80px_80px_32px] gap-1.5 text-xs text-muted-foreground px-1">
-                  <span>نوع المصروف</span>
-                  <span>وصف</span>
-                  <span>المبلغ</span>
-                  <span>VAT%</span>
-                  <span>مبلغ VAT</span>
-                  <span>ترسيم؟;</span>
-                  <span></span>
-                </div>
-                {expenseLines.map(exp => (
-                  <div key={exp.id} className="grid grid-cols-[120px_1fr_100px_60px_80px_80px_32px] gap-1.5 items-center">
-                    <Select value={exp.expenseType} onValueChange={v => updateExpenseLine(exp.id, "expenseType", v)} disabled={isPosted}>
-                      <SelectTrigger className="h-7 text-xs"><SelectValue /></SelectTrigger>
-                      <SelectContent>
-                        {EXPENSE_TYPES.map(t => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}
-                      </SelectContent>
-                    </Select>
-                    <Input placeholder="وصف اختياري" value={exp.description}
-                      onChange={e => updateExpenseLine(exp.id, "description", e.target.value)}
-                      className="h-7 text-xs" disabled={isPosted} />
-                    <Input type="number" placeholder="0.00" value={exp.amount || ""}
-                      onChange={e => updateExpenseLine(exp.id, "amount", Number(e.target.value))}
-                      className="h-7 text-xs" disabled={isPosted} />
-                    <Input type="number" placeholder="0" value={exp.vatRate || ""}
-                      onChange={e => updateExpenseLine(exp.id, "vatRate", Number(e.target.value))}
-                      className="h-7 text-xs" disabled={isPosted} />
-                    <span className="text-xs text-center text-muted-foreground">{formatCurrency(exp.vatAmount)}</span>
-                    {/* Capitalize Toggle */}
-                    <div className="flex justify-center">
-                      <button
-                        className={cn("px-2 py-0.5 rounded text-xs font-medium border transition-colors",
-                          exp.capitalize
-                            ? "bg-green-100 border-green-400 text-green-700 dark:bg-green-900/30 dark:text-green-400"
-                            : "bg-muted border-border text-muted-foreground")}
-                        onClick={() => !isPosted && updateExpenseLine(exp.id, "capitalize", !exp.capitalize)}
-                        title={exp.capitalize ? "مرسمل على المخزون" : "غير مرسمل - يذهب للمصروفات"}>
-                        {exp.capitalize ? "مخزون" : "مصروف"}
-                      </button>
-                    </div>
-                    {!isPosted && (
-                      <Button variant="ghost" size="sm" className="h-6 w-6 p-0 text-destructive"
-                        onClick={() => setExpenseLines(prev => prev.filter(e => e.id !== exp.id))}>
-                        <Trash2 className="h-3 w-3" />
-                      </Button>
-                    )}
-                  </div>
+                      } else {
+                        setShowManualGrid(false);
+                      }
+                    }}>
+                    {mode === "auto" ? "تلقائي" : "يدوي"}
+                  </button>
                 ))}
-                {expenseLines.length === 0 && (
-                  <div className="text-xs text-muted-foreground text-center py-3 border border-dashed rounded">
-                    لا توجد مصاريف إضافية. اضغط "إضافة مصروف" لإضافة شحن أو جمارك أو تأمين...
-                  </div>
-                )}
+              </div>
+              <div style={{ flex: 1 }} />
+              {!isPosted && (
+                <button onClick={addExpenseLine}
+                  style={{ display: "flex", alignItems: "center", gap: 5, height: 28, padding: "0 12px", fontSize: 12, color: "#1e3a5f", background: "#fff", border: "1px solid #b8cee4", borderRadius: 4, cursor: "pointer" }}>
+                  <Plus size={12} />إضافة مصروف
+                </button>
+              )}
+              <button onClick={() => setShowExpensesDrawer(false)}
+                style={{ height: 28, width: 28, display: "flex", alignItems: "center", justifyContent: "center", background: "none", border: "none", cursor: "pointer", color: "#64748b" }}>
+                <X size={14} />
+              </button>
+            </div>
+
+            {/* Expense lines table */}
+            <div style={{ padding: "8px 14px" }}>
+              {/* Column headers */}
+              <div style={{ display: "grid", gridTemplateColumns: "130px 1fr 100px 60px 80px 80px 32px", gap: 6, marginBottom: 4 }}>
+                {["نوع المصروف","وصف","المبلغ","VAT%","مبلغ VAT","نوع التوزيع",""].map((h,i) => (
+                  <span key={i} style={{ fontSize: 10, fontWeight: 700, color: "#64748b" }}>{h}</span>
+                ))}
               </div>
 
-              {/* Expense Summary */}
+              {expenseLines.map(exp => (
+                <div key={exp.id} style={{ display: "grid", gridTemplateColumns: "130px 1fr 100px 60px 80px 80px 32px", gap: 6, marginBottom: 5, alignItems: "center" }}>
+                  <Select value={exp.expenseType} onValueChange={v => updateExpenseLine(exp.id, "expenseType", v)} disabled={isPosted}>
+                    <SelectTrigger className="h-7 text-xs"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      {EXPENSE_TYPES.map(t => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
+                  <Input placeholder="وصف اختياري" value={exp.description}
+                    onChange={e => updateExpenseLine(exp.id, "description", e.target.value)}
+                    className="h-7 text-xs" disabled={isPosted} />
+                  <Input type="number" placeholder="0.00" value={exp.amount || ""}
+                    onChange={e => updateExpenseLine(exp.id, "amount", Number(e.target.value))}
+                    className="h-7 text-xs" disabled={isPosted} />
+                  <Input type="number" placeholder="0" value={exp.vatRate || ""}
+                    onChange={e => updateExpenseLine(exp.id, "vatRate", Number(e.target.value))}
+                    className="h-7 text-xs" disabled={isPosted} />
+                  <span style={{ fontSize: 12, textAlign: "center", color: "#64748b", fontFamily: "monospace" }}>{formatCurrency(exp.vatAmount)}</span>
+                  <button
+                    style={{ padding: "3px 6px", fontSize: 11, fontWeight: 600, borderRadius: 3, border: `1px solid ${exp.capitalize ? "#86efac" : "#e2e8f0"}`, background: exp.capitalize ? "#dcfce7" : "#f8fafc", color: exp.capitalize ? "#15803d" : "#64748b", cursor: isPosted ? "default" : "pointer" }}
+                    onClick={() => !isPosted && updateExpenseLine(exp.id, "capitalize", !exp.capitalize)}
+                    title={exp.capitalize ? "مرسمل على المخزون" : "غير مرسمل - يذهب للمصروفات"}>
+                    {exp.capitalize ? "مخزون" : "مصروف"}
+                  </button>
+                  {!isPosted ? (
+                    <button onClick={() => setExpenseLines(prev => prev.filter(e => e.id !== exp.id))}
+                      style={{ width: 24, height: 24, display: "flex", alignItems: "center", justifyContent: "center", background: "none", border: "none", cursor: "pointer", color: "#ef4444" }}>
+                      <Trash2 size={13} />
+                    </button>
+                  ) : <span />}
+                </div>
+              ))}
+
+              {expenseLines.length === 0 && (
+                <div style={{ textAlign: "center", padding: "12px 0", fontSize: 12, color: "#94a3b8", border: "1px dashed #dde6f0", borderRadius: 4 }}>
+                  لا توجد مصاريف إضافية. اضغط "إضافة مصروف" لإضافة شحن أو جمارك أو تأمين...
+                </div>
+              )}
+
+              {/* Expense summary row */}
               {expenseLines.length > 0 && (
-                <div className="flex items-center justify-between text-xs border-t pt-2">
-                  <div className="flex gap-4">
-                    <span>مرسمل على المخزون: <strong className="text-green-600">{formatCurrency(expenseLines.filter(e => e.capitalize).reduce((s, e) => s + e.amount, 0))}</strong></span>
-                    <span>غير مرسمل: <strong className="text-orange-600">{formatCurrency(expenseLines.filter(e => !e.capitalize).reduce((s, e) => s + e.amount, 0))}</strong></span>
-                    <span>VAT المصاريف: <strong>{formatCurrency(expenseLines.reduce((s, e) => s + e.vatAmount, 0))}</strong></span>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: 6, paddingTop: 6, borderTop: "1px solid #e2e8f0" }}>
+                  <div style={{ display: "flex", gap: 16, fontSize: 11 }}>
+                    <span>مرسمل على المخزون: <strong style={{ color: "#16a34a" }}>{formatCurrency(expenseLines.filter(e => e.capitalize).reduce((s,e) => s+e.amount, 0))}</strong></span>
+                    <span>غير مرسمل: <strong style={{ color: "#f59e0b" }}>{formatCurrency(expenseLines.filter(e => !e.capitalize).reduce((s,e) => s+e.amount, 0))}</strong></span>
+                    <span>VAT المصاريف: <strong>{formatCurrency(expenseLines.reduce((s,e) => s+e.vatAmount, 0))}</strong></span>
                   </div>
-                  <Badge variant={allocationMode === "manual" ? "default" : "secondary"} className="text-xs">
+                  <span style={{ fontSize: 11, padding: "2px 8px", border: "1px solid #dde6f0", borderRadius: 10, color: "#64748b" }}>
                     {allocationMode === "manual" ? "تخصيص يدوي" : "تخصيص تلقائي (Value-Based)"}
-                  </Badge>
+                  </span>
                 </div>
               )}
 
               {/* Manual Allocation Grid */}
               {allocationMode === "manual" && showManualGrid && manualAllocations.length > 0 && (
-                <div className="border rounded bg-background p-3 space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold">شبكة التخصيص اليدوي</span>
-                    <div className="flex items-center gap-2">
-                      {/* Balance indicator */}
+                <div style={{ marginTop: 10, border: "1px solid #dde6f0", borderRadius: 4, padding: "10px 12px", background: "#fff" }}>
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
+                    <span style={{ fontSize: 12, fontWeight: 700, color: "#1e3a5f" }}>شبكة التخصيص اليدوي</span>
+                    <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                       {(() => {
-                        const totalCap = expenseLines.filter(e => e.capitalize).reduce((s, e) => s + e.amount, 0);
-                        const allocSum = manualAllocations.reduce((s, a) => s + a.manualAllocatedAmount, 0);
+                        const totalCap = expenseLines.filter(e => e.capitalize).reduce((s,e) => s+e.amount, 0);
+                        const allocSum = manualAllocations.reduce((s,a) => s+a.manualAllocatedAmount, 0);
                         const diff = Math.abs(allocSum - totalCap);
-                        return diff < 0.01 ? (
-                          <Badge variant="default" className="text-xs bg-green-600">متوازن ✓</Badge>
-                        ) : (
-                          <Badge variant="destructive" className="text-xs">فرق: {formatCurrency(diff)}</Badge>
-                        );
+                        return diff < 0.01
+                          ? <span style={{ fontSize: 11, color: "#16a34a", fontWeight: 700 }}>✓ متوازن</span>
+                          : <span style={{ fontSize: 11, color: "#dc2626", fontWeight: 700 }}>فرق: {formatCurrency(diff)}</span>;
                       })()}
-                      <Button variant="outline" size="sm" className="text-xs h-6"
-                        onClick={() => {
-                          const totalCap = expenseLines.filter(e => e.capitalize).reduce((s, e) => s + e.amount, 0);
-                          const totalVal = lines.reduce((s, l) => s + l.lineTotal, 0);
-                          setManualAllocations(lines.map(l => ({
-                            lineId: l.id,
-                            productName: l.productName,
-                            lineTotal: l.lineTotal,
-                            manualAllocatedAmount: totalVal > 0 ? (l.lineTotal / totalVal) * totalCap : totalCap / Math.max(lines.length, 1),
-                            manualAllocatedPercent: totalVal > 0 ? (l.lineTotal / totalVal) * 100 : 100 / Math.max(lines.length, 1),
-                          })));
-                        }}>
-                        <RefreshCw className="h-3 w-3 ml-1" />إعادة حساب تلقائي
-                      </Button>
+                      <button onClick={() => {
+                        const totalCap = expenseLines.filter(e => e.capitalize).reduce((s,e) => s+e.amount, 0);
+                        const totalVal = lines.reduce((s,l) => s+l.lineTotal, 0);
+                        setManualAllocations(lines.map(l => ({
+                          lineId: l.id, productName: l.productName, lineTotal: l.lineTotal,
+                          manualAllocatedAmount: totalVal > 0 ? (l.lineTotal/totalVal)*totalCap : totalCap/Math.max(lines.length,1),
+                          manualAllocatedPercent: totalVal > 0 ? (l.lineTotal/totalVal)*100 : 100/Math.max(lines.length,1),
+                        })));
+                      }} style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 11, color: "#1e3a5f", background: "#f0f6ff", border: "1px solid #b8cee4", borderRadius: 3, padding: "3px 8px", cursor: "pointer" }}>
+                        <RefreshCw size={11} />إعادة حساب تلقائي
+                      </button>
                     </div>
                   </div>
-                  {/* Grid header */}
-                  <div className="grid grid-cols-[1fr_80px_110px_80px] gap-2 text-xs text-muted-foreground px-1">
-                    <span>الصنف</span>
-                    <span>إجمالي السطر</span>
-                    <span>المبلغ المخصص</span>
-                    <span>النسبة %</span>
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 90px 120px 80px", gap: 6, marginBottom: 4 }}>
+                    {["الصنف","إجمالي السطر","المبلغ المخصص","النسبة %"].map((h,i) => (
+                      <span key={i} style={{ fontSize: 10, fontWeight: 700, color: "#64748b" }}>{h}</span>
+                    ))}
                   </div>
                   {manualAllocations.map(alloc => (
-                    <div key={alloc.lineId} className="grid grid-cols-[1fr_80px_110px_80px] gap-2 items-center">
-                      <span className="text-xs truncate">{alloc.productName}</span>
-                      <span className="text-xs text-muted-foreground">{formatCurrency(alloc.lineTotal)}</span>
-                      <Input
-                        type="number"
-                        value={alloc.manualAllocatedAmount || ""}
+                    <div key={alloc.lineId} style={{ display: "grid", gridTemplateColumns: "1fr 90px 120px 80px", gap: 6, alignItems: "center", marginBottom: 4 }}>
+                      <span style={{ fontSize: 12, overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" }}>{alloc.productName}</span>
+                      <span style={{ fontSize: 12, color: "#64748b", fontFamily: "monospace" }}>{formatCurrency(alloc.lineTotal)}</span>
+                      <Input type="number" value={alloc.manualAllocatedAmount || ""} className="h-7 text-xs"
                         onChange={e => {
-                          const totalCap = expenseLines.filter(ex => ex.capitalize).reduce((s, ex) => s + ex.amount, 0);
+                          const totalCap = expenseLines.filter(ex => ex.capitalize).reduce((s,ex) => s+ex.amount, 0);
                           const newAmt = Number(e.target.value);
-                          setManualAllocations(prev => prev.map(a =>
-                            a.lineId === alloc.lineId
-                              ? { ...a, manualAllocatedAmount: newAmt, manualAllocatedPercent: totalCap > 0 ? (newAmt / totalCap) * 100 : 0 }
-                              : a
-                          ));
-                        }}
-                        className="h-7 text-xs"
-                        disabled={isPosted}
-                      />
-                      <Input
-                        type="number"
-                        value={alloc.manualAllocatedPercent ? alloc.manualAllocatedPercent.toFixed(2) : ""}
+                          setManualAllocations(prev => prev.map(a => a.lineId === alloc.lineId
+                            ? { ...a, manualAllocatedAmount: newAmt, manualAllocatedPercent: totalCap > 0 ? (newAmt/totalCap)*100 : 0 } : a));
+                        }} disabled={isPosted} />
+                      <Input type="number" value={alloc.manualAllocatedPercent ? alloc.manualAllocatedPercent.toFixed(2) : ""} className="h-7 text-xs"
                         onChange={e => {
-                          const totalCap = expenseLines.filter(ex => ex.capitalize).reduce((s, ex) => s + ex.amount, 0);
+                          const totalCap = expenseLines.filter(ex => ex.capitalize).reduce((s,ex) => s+ex.amount, 0);
                           const newPct = Number(e.target.value);
-                          setManualAllocations(prev => prev.map(a =>
-                            a.lineId === alloc.lineId
-                              ? { ...a, manualAllocatedPercent: newPct, manualAllocatedAmount: (newPct / 100) * totalCap }
-                              : a
-                          ));
-                        }}
-                        className="h-7 text-xs"
-                        disabled={isPosted}
-                      />
+                          setManualAllocations(prev => prev.map(a => a.lineId === alloc.lineId
+                            ? { ...a, manualAllocatedPercent: newPct, manualAllocatedAmount: (newPct/100)*totalCap } : a));
+                        }} disabled={isPosted} />
                     </div>
                   ))}
-                  {/* Total row */}
-                  <div className="grid grid-cols-[1fr_80px_110px_80px] gap-2 items-center border-t pt-1">
-                    <span className="text-xs font-semibold">المجموع</span>
-                    <span className="text-xs font-semibold">{formatCurrency(lines.reduce((s, l) => s + l.lineTotal, 0))}</span>
-                    <span className={cn("text-xs font-semibold",
-                      Math.abs(manualAllocations.reduce((s, a) => s + a.manualAllocatedAmount, 0) - expenseLines.filter(e => e.capitalize).reduce((s, e) => s + e.amount, 0)) < 0.01
-                        ? "text-green-600" : "text-destructive")}>
-                      {formatCurrency(manualAllocations.reduce((s, a) => s + a.manualAllocatedAmount, 0))}
-                      {" / "}
-                      {formatCurrency(expenseLines.filter(e => e.capitalize).reduce((s, e) => s + e.amount, 0))}
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 90px 120px 80px", gap: 6, borderTop: "1px solid #e2e8f0", paddingTop: 5, marginTop: 3 }}>
+                    <span style={{ fontSize: 12, fontWeight: 700 }}>المجموع</span>
+                    <span style={{ fontSize: 12, fontWeight: 700, fontFamily: "monospace" }}>{formatCurrency(lines.reduce((s,l) => s+l.lineTotal, 0))}</span>
+                    <span style={{ fontSize: 12, fontWeight: 700, fontFamily: "monospace", color: Math.abs(manualAllocations.reduce((s,a) => s+a.manualAllocatedAmount,0) - expenseLines.filter(e=>e.capitalize).reduce((s,e)=>s+e.amount,0)) < 0.01 ? "#16a34a" : "#dc2626" }}>
+                      {formatCurrency(manualAllocations.reduce((s,a) => s+a.manualAllocatedAmount,0))} / {formatCurrency(expenseLines.filter(e=>e.capitalize).reduce((s,e)=>s+e.amount,0))}
                     </span>
-                    <span className="text-xs font-semibold">
-                      {manualAllocations.reduce((s, a) => s + a.manualAllocatedPercent, 0).toFixed(1)}%
-                    </span>
+                    <span style={{ fontSize: 12, fontWeight: 700 }}>{manualAllocations.reduce((s,a) => s+a.manualAllocatedPercent,0).toFixed(1)}%</span>
                   </div>
                 </div>
               )}
             </div>
-          )}
+          </div>
+        )}
 
-          {/* ── Bottom Summary Bar ───────────────────────────────────────────── */}
-          <div className="border-t bg-card px-4 py-2 flex items-center justify-between text-sm">
-            <div className="flex items-center gap-1 text-xs text-muted-foreground">
-              <span>F1 جديد</span><span>·</span>
-              <span>F2 حفظ</span><span>·</span>
-              <span>F5 مصاريف</span><span>·</span>
-              <span>F10 ترحيل</span><span>·</span>
-              <span>Esc إغلاق</span>
+        {/* ══ §7 STICKY SUMMARY FOOTER ═══════════════════════════════════════ */}
+        <div style={{ display: "flex", alignItems: "stretch", flexShrink: 0, background: "#f1f5f9", borderTop: "2px solid #dde6f0", minHeight: 48 }}>
+
+          {/* Footer action buttons */}
+          <div style={{ display: "flex", alignItems: "center", gap: 6, padding: "0 12px", borderLeft: "1px solid #dde6f0" }}>
+            <button onClick={handleSaveDraft}
+              disabled={saveDraftMutation.isPending || updateDraftMutation.isPending || isPosted}
+              style={{ display: "flex", alignItems: "center", gap: 5, height: 32, padding: "0 12px", fontSize: 12, color: isPosted ? "#94a3b8" : "#475569", background: "#fff", border: `1px solid ${isPosted ? "#e2e8f0" : "#cbd5e1"}`, borderRadius: 4, cursor: isPosted ? "default" : "pointer", fontWeight: 600, opacity: isPosted ? 0.5 : 1 }}>
+              <Save size={12} />{saveDraftMutation.isPending || updateDraftMutation.isPending ? "جاري..." : "حفظ F2"}
+            </button>
+            <button onClick={handlePost}
+              disabled={postMutation.isPending || reverseAndRepostMutation.isPending}
+              style={{ display: "flex", alignItems: "center", gap: 5, height: 32, padding: "0 14px", fontSize: 12, fontWeight: 700, color: "#fff", background: isPosted ? "#b45309" : "#16a34a", border: "none", borderRadius: 4, cursor: "pointer", opacity: (postMutation.isPending || reverseAndRepostMutation.isPending) ? 0.7 : 1 }}>
+              {isPosted ? <RefreshCw size={13} /> : <CheckCircle size={13} />}
+              {isPosted ? "عكس وإعادة ترحيل" : "ترحيل F10"}
+            </button>
+          </div>
+
+          {/* Totals */}
+          <div style={{ display: "flex", alignItems: "stretch", flex: 1 }}>
+            <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "0 16px", borderLeft: "1px solid #dde6f0", minWidth: 100 }}>
+              <span style={{ fontSize: 10, fontWeight: 600, color: "#64748b" }}>الإجمالي قبل VAT</span>
+              <span style={{ fontSize: 13, fontWeight: 500, color: "#1e293b", fontFamily: "monospace" }}>{formatCurrency(totals.subtotal)}</span>
             </div>
-            <div className="flex items-center gap-6">
-              <div className="text-center">
-                <div className="text-xs text-muted-foreground">الإجمالي قبل VAT</div>
-                <div className="font-medium">{formatCurrency(totals.subtotal)}</div>
+            <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "0 16px", borderLeft: "1px solid #dde6f0", minWidth: 100 }}>
+              <span style={{ fontSize: 10, fontWeight: 600, color: "#64748b" }}>VAT المدخلات</span>
+              <span style={{ fontSize: 13, fontWeight: 600, color: "#3b82f6", fontFamily: "monospace" }}>{formatCurrency(totals.vatTotal)}</span>
+            </div>
+            {totals.expensesTotal > 0 && (
+              <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "0 16px", borderLeft: "1px solid #dde6f0", minWidth: 110 }}>
+                <span style={{ fontSize: 10, fontWeight: 600, color: "#64748b" }}>مصاريف إضافية</span>
+                <span style={{ fontSize: 13, fontWeight: 600, color: "#f59e0b", fontFamily: "monospace" }}>{formatCurrency(totals.expensesTotal + totals.expensesVat)}</span>
               </div>
-              <div className="text-center">
-                <div className="text-xs text-muted-foreground">VAT المدخلات</div>
-                <div className="font-medium text-blue-600">{formatCurrency(totals.vatTotal)}</div>
-              </div>
-              {totals.expensesTotal > 0 && (
-                <div className="text-center">
-                  <div className="text-xs text-muted-foreground">مصاريف إضافية</div>
-                  <div className="font-medium text-orange-600">{formatCurrency(totals.expensesTotal + totals.expensesVat)}</div>
-                </div>
-              )}
-              <div className="text-center bg-primary/10 px-4 py-1 rounded">
-                <div className="text-xs text-muted-foreground">صافي المستحق</div>
-                <div className="font-bold text-lg text-primary">{formatCurrency(totals.netPayable)}</div>
-              </div>
+            )}
+            <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "0 24px", borderLeft: "1px solid #c7d2fe", minWidth: 140, background: "#eef2ff" }}>
+              <span style={{ fontSize: 11, fontWeight: 700, color: "#1e3a5f" }}>صافي المستحق</span>
+              <span style={{ fontSize: 20, fontWeight: 800, color: "#1e3a5f", fontFamily: "monospace" }}>
+                {formatCurrency(totals.netPayable)}<span style={{ fontSize: 11, fontWeight: 400, color: "#64748b", marginRight: 4 }}>ر.س</span>
+              </span>
             </div>
           </div>
         </div>
 
-        {/* ── Product Search Dialog ──────────────────────────────────────────── */}
+        {/* ══ DIALOGS ═════════════════════════════════════════════════════════ */}
+
+        {/* Product Search Dialog */}
         <Dialog open={showProductSearch} onOpenChange={setShowProductSearch}>
           <DialogContent className="max-w-lg" dir="rtl">
             <DialogHeader>
@@ -1137,14 +1210,18 @@ export default function PurchaseInvoice() {
               {productSearch.length >= 1 && productResults.length === 0 && (
                 <div className="text-center py-4 text-sm text-muted-foreground">
                   <Package className="h-8 w-8 mx-auto mb-2 opacity-30" />
-                  لا توجد نتائج. <button className="text-primary underline text-xs" onClick={() => { setShowProductSearch(false); navigate("/products/new"); }}>إضافة صنف جديد</button>
+                  لا توجد نتائج.{" "}
+                  <button className="text-primary underline text-xs"
+                    onClick={() => { setShowProductSearch(false); navigate("/products/new"); }}>
+                    إضافة صنف جديد
+                  </button>
                 </div>
               )}
             </div>
           </DialogContent>
         </Dialog>
 
-        {/* ── Reverse & Repost Dialog ────────────────────────────────────────── */}
+        {/* Reverse & Repost Dialog */}
         <Dialog open={showReverseDialog} onOpenChange={setShowReverseDialog}>
           <DialogContent dir="rtl">
             <DialogHeader>
@@ -1172,7 +1249,45 @@ export default function PurchaseInvoice() {
             </DialogFooter>
           </DialogContent>
         </Dialog>
-      </TooltipProvider>
+
+        {/* Unit Dialog */}
+        {showUnitDialog && (() => {
+          const line = lines.find(l => l.id === showUnitDialog.lineId);
+          if (!line) return null;
+          return (
+            <Dialog open={!!showUnitDialog} onOpenChange={() => setShowUnitDialog(null)}>
+              <DialogContent className="max-w-sm" dir="rtl">
+                <DialogHeader>
+                  <DialogTitle className="text-sm flex items-center gap-2">
+                    <Package className="h-4 w-4 text-blue-500" />
+                    تغيير الوحدة — {line.productName}
+                  </DialogTitle>
+                </DialogHeader>
+                <div className="space-y-1.5">
+                  {line.availableUnits.map((u) => (
+                    <button key={u.id}
+                      className={cn("w-full flex items-center justify-between px-3 py-2 rounded border text-sm hover:bg-muted/50 transition-colors",
+                        line.unitId === u.id && "border-primary bg-primary/5")}
+                      onClick={() => {
+                        updateLine(showUnitDialog.lineId, "unitId", u.id);
+                        updateLine(showUnitDialog.lineId, "unitName", u.name);
+                        updateLine(showUnitDialog.lineId, "unitConversionRatio", u.conversionRatio);
+                        setShowUnitDialog(null);
+                      }}>
+                      <span className="font-medium">{u.name}</span>
+                      <span className="text-xs text-muted-foreground">×{u.conversionRatio}</span>
+                    </button>
+                  ))}
+                </div>
+                <DialogFooter>
+                  <Button variant="outline" onClick={() => setShowUnitDialog(null)}>إغلاق</Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+          );
+        })()}
+
+      </div>
     </ERPLayout>
   );
 }
