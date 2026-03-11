@@ -4,7 +4,7 @@
  * UI restructure only — all business logic, mutations, validation unchanged.
  * Routes: /items/new  |  /items/:id/edit
  */
-import { useState, useEffect, useCallback, useMemo, useRef } from "react";
+import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { useKeyboardShortcuts } from "@/hooks/useKeyboardShortcuts";
 import { useLocation, useParams } from "wouter";
 import { useForm } from "react-hook-form";
@@ -948,6 +948,28 @@ export default function ItemEdit() {
                   </div>
 
                   <div style={{ overflowX: "auto", borderRadius: 5, border: `1px solid ${hcMode ? "#334155" : "#e2e8f0"}` }}>
+
+                    {/* ── Legend strip ── */}
+                    <div style={{ display: "flex", alignItems: "center", gap: 14, padding: "6px 10px", background: hcMode ? "#172033" : "#f0f7ff", borderBottom: `1px solid ${hcMode ? "#2d5a8e" : "#bfdbfe"}`, fontSize: 10.5, flexWrap: "wrap" }}>
+                      <span style={{ display: "flex", alignItems: "center", gap: 4, color: "#2563eb", fontWeight: 700 }}>
+                        ★ الوحدة المرجعية
+                      </span>
+                      <span style={{ color: "#94a3b8" }}>|</span>
+                      <span style={{ display: "flex", alignItems: "center", gap: 4, color: "#64748b" }}>
+                        🔗 الوحدات المشتقة — تكلفتها تُحسب تلقائياً من الوحدة الأساسية
+                      </span>
+                      <span style={{ color: "#94a3b8" }}>|</span>
+                      <span style={{ display: "flex", alignItems: "center", gap: 4, color: "#64748b" }}>
+                        <span style={{ width: 28, height: 10, background: "repeating-linear-gradient(45deg,#f1f5f9,#f1f5f9 2px,#e8ecf2 2px,#e8ecf2 4px)", border: "1px dashed #94a3b8", borderRadius: 2, display: "inline-block" }} />
+                        حقل محسوب (للقراءة)
+                      </span>
+                      <span style={{ color: "#94a3b8" }}>|</span>
+                      <span style={{ display: "flex", alignItems: "center", gap: 4, color: "#d97706" }}>
+                        <span style={{ width: 20, height: 10, background: "#fffbeb", border: "1.5px solid #f59e0b", borderRadius: 2, display: "inline-block" }} />
+                        سعر مُعدَّل يدوياً
+                      </span>
+                    </div>
+
                     <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12 }}>
                       <thead>
                         <tr style={{ background: hcMode ? "#1e293b" : "#f1f5f9", borderBottom: `2px solid ${hcMode ? "#334155" : "#dde3ec"}` }}>
@@ -959,12 +981,15 @@ export default function ItemEdit() {
                         </tr>
                       </thead>
                       <tbody>
-                        {/* Base unit row */}
-                        <tr style={{ background: hcMode ? "#172033" : "#fafbfc", borderBottom: `1px solid ${hcMode ? "#334155" : "#e2e8f0"}` }}>
+                        {/* Base unit row — REFERENCE ROW */}
+                        <tr style={{ background: hcMode ? "linear-gradient(90deg,#172033,#1e293b)" : "linear-gradient(90deg,#f0f7ff,#fafcff)", borderBottom: `1px solid ${hcMode ? "#2d5a8e" : "#bfdbfe"}`, borderRight: "3px solid #2563eb" }}>
                           <td style={{ padding: "6px 8px" }}>
-                            <span style={{ display: "inline-flex", alignItems: "center", gap: 5, padding: "2px 8px", background: hcMode ? "#1e3a5f" : "#eff6ff", border: `1px solid ${hcMode ? "#2d5a8e" : "#bfdbfe"}`, borderRadius: 3, fontSize: 11.5, color: hcMode ? "#93c5fd" : "#1e3a5f", fontWeight: 700 }}>
-                              <ShieldCheck size={11} />{baseUnitName}
-                            </span>
+                            <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                              <span style={{ display: "inline-flex", alignItems: "center", gap: 5, padding: "2px 9px", background: hcMode ? "#1e3a5f" : "linear-gradient(135deg,#1e3a5f,#2563eb)", border: `1px solid ${hcMode ? "#2d5a8e" : "#1e40af"}`, borderRadius: 3, fontSize: 11.5, color: "#fff", fontWeight: 700 }}>
+                                ★ {baseUnitName}
+                              </span>
+                              <span style={{ fontSize: 9.5, color: "#2563eb", background: "#eff6ff", border: "1px solid #bfdbfe", borderRadius: 10, padding: "1px 6px", fontWeight: 600 }}>مرجعية</span>
+                            </div>
                           </td>
                           <td style={{ padding: "6px 8px", textAlign: "center", borderLeft: `1px solid ${hcMode ? "#334155" : "#e2e8f0"}` }}>
                             <input type="radio" name="defSales" defaultChecked style={{ accentColor: "#1e3a5f", width: 14, height: 14 }} />
@@ -975,7 +1000,7 @@ export default function ItemEdit() {
                           <td style={{ padding: "6px 8px", borderLeft: `1px solid ${hcMode ? "#334155" : "#e2e8f0"}` }}>
                             <span style={{ fontFamily: "monospace", fontSize: 12, color: "#94a3b8", fontWeight: 700 }}>1.000</span>
                           </td>
-                          <td style={{ padding: "6px 8px", background: hcMode ? "#172033" : "#f8fafc", borderLeft: `1px solid ${hcMode ? "#334155" : "#e2e8f0"}` }}>
+                          <td style={{ padding: "6px 8px", background: hcMode ? "#172033" : "repeating-linear-gradient(45deg,#f1f5f9,#f1f5f9 3px,#e8ecf2 3px,#e8ecf2 6px)", borderLeft: `1px solid ${hcMode ? "#334155" : "#e2e8f0"}` }}>
                             <span style={{ display: "flex", alignItems: "center", gap: 4, fontFamily: "monospace", fontSize: 12, color: "#94a3b8" }}>
                               <Lock size={11} />{costPrice > 0 ? formatCurrency(costPrice) : "—"}
                             </span>
@@ -1001,9 +1026,14 @@ export default function ItemEdit() {
                           const effectiveRetail  = row.retailOverridden  ? row.retailPrice    : suggestedRetail;
                           const effectiveWholesale = row.wholesaleOverridden ? row.wholesalePrice : suggestedWholesale;
                           const parsed = parseRatioInput(row.ratioInput, row.directionMode);
+                          // Helper text: "1 كرتون = 24 قطعة"
+                          const helperRelation = row.unitName && row.conversionRatio > 0
+                            ? `1 ${row.unitName} = ${row.conversionRatio % 1 === 0 ? row.conversionRatio : row.conversionRatio.toFixed(4)} ${baseUnitName}`
+                            : null;
 
                           return (
-                            <tr key={row._id} style={{ borderBottom: `1px solid ${hcMode ? "#334155" : "#e2e8f0"}`, background: hcMode ? "#1e293b" : "#fff" }}>
+                            <React.Fragment key={row._id}>
+                            <tr style={{ borderBottom: helperRelation ? "none" : `1px solid ${hcMode ? "#334155" : "#e2e8f0"}`, background: hcMode ? "#1e293b" : "#fff" }}>
                               <td style={{ padding: "5px 8px" }}>
                                 <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
                                   <select value={row.unitName || "none"}
@@ -1057,8 +1087,8 @@ export default function ItemEdit() {
                                   )}
                                 </div>
                               </td>
-                              <td style={{ padding: "5px 8px", background: hcMode ? "#172033" : "#f8fafc", borderLeft: `1px solid ${hcMode ? "#334155" : "#e2e8f0"}` }}>
-                                <span style={{ display: "flex", alignItems: "center", gap: 3, fontFamily: "monospace", fontSize: 12, color: "#94a3b8" }}>
+                              <td style={{ padding: "5px 8px", background: hcMode ? "#172033" : "repeating-linear-gradient(45deg,#f1f5f9,#f1f5f9 3px,#e8ecf2 3px,#e8ecf2 6px)", border: `1px solid ${hcMode ? "#2d4a6e" : "#94a3b8"}`, borderStyle: "dashed", borderRadius: 3, margin: 4 }}>
+                                <span style={{ display: "flex", alignItems: "center", gap: 3, fontFamily: "monospace", fontSize: 12, color: "#64748b" }}>
                                   <Lock size={11} />{suggestedCost > 0 ? formatCurrency(suggestedCost) : "—"}
                                 </span>
                               </td>
@@ -1109,6 +1139,50 @@ export default function ItemEdit() {
                                 </button>
                               </td>
                             </tr>
+
+                            {/* ── Helper text row: "1 كرتون = 24 قطعة" ── */}
+                            {helperRelation && (
+                              <tr style={{ borderBottom: `1px solid ${hcMode ? "#334155" : "#e2e8f0"}`, background: hcMode ? "#172033" : "#f8fbff" }}>
+                                <td colSpan={10} style={{ padding: "3px 10px 4px" }}>
+                                  <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+                                    {/* Relation pill */}
+                                    <span style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: 10.5, color: hcMode ? "#60a5fa" : "#2563eb", background: hcMode ? "#1e3a5f" : "#eff6ff", border: `1px solid ${hcMode ? "#2d5a8e" : "#bfdbfe"}`, borderRadius: 10, padding: "1px 8px", fontWeight: 600 }}>
+                                      🔗 {helperRelation}
+                                    </span>
+                                    {/* Cost derivation */}
+                                    {suggestedCost > 0 && (
+                                      <span style={{ fontSize: 10, color: "#64748b", display: "flex", alignItems: "center", gap: 3 }}>
+                                        <span style={{ color: "#94a3b8" }}>التكلفة:</span>
+                                        <span style={{ fontFamily: "monospace" }}>{formatCurrency(costPrice)}</span>
+                                        <span style={{ color: "#94a3b8" }}>×</span>
+                                        <span style={{ fontFamily: "monospace" }}>{row.conversionRatio}</span>
+                                        <span style={{ color: "#94a3b8" }}>=</span>
+                                        <span style={{ fontFamily: "monospace", fontWeight: 700, color: hcMode ? "#94a3b8" : "#475569" }}>{formatCurrency(suggestedCost)}</span>
+                                        <Lock size={10} style={{ color: "#94a3b8" }} />
+                                      </span>
+                                    )}
+                                    {/* Retail derivation */}
+                                    {suggestedRetail > 0 && (
+                                      <span style={{ fontSize: 10, color: "#64748b", display: "flex", alignItems: "center", gap: 3 }}>
+                                        <span style={{ color: "#94a3b8" }}>تجزئة تلقائي:</span>
+                                        <span style={{ fontFamily: "monospace" }}>{formatCurrency(retailPrice)} × {row.conversionRatio} =</span>
+                                        <span style={{ fontFamily: "monospace", fontWeight: 700, color: row.retailOverridden ? "#f59e0b" : (hcMode ? "#94a3b8" : "#475569") }}>{formatCurrency(suggestedRetail)}</span>
+                                        {row.retailOverridden && <span style={{ color: "#f59e0b", fontSize: 9, fontWeight: 600 }}>(مُعدَّل يدوياً)</span>}
+                                      </span>
+                                    )}
+                                    {/* Reset all button */}
+                                    {(row.retailOverridden || row.wholesaleOverridden) && (
+                                      <button type="button"
+                                        onClick={() => updateInlineUOMRow(row._id, { retailOverridden: false, wholesaleOverridden: false, retailPrice: suggestedRetail, wholesalePrice: suggestedWholesale })}
+                                        style={{ marginRight: "auto", display: "flex", alignItems: "center", gap: 4, fontSize: 10.5, color: "#d97706", background: "#fffbeb", border: "1px solid #fcd34d", borderRadius: 4, padding: "2px 8px", cursor: "pointer", fontWeight: 600 }}>
+                                        <RefreshCw size={10} />إعادة الحساب التلقائي
+                                      </button>
+                                    )}
+                                  </div>
+                                </td>
+                              </tr>
+                            )}
+                            </React.Fragment>
                           );
                         })}
 
@@ -1123,6 +1197,12 @@ export default function ItemEdit() {
                         </tr>
                       </tbody>
                     </table>
+                  </div>
+
+                  {/* Engine guard note */}
+                  <div style={{ marginTop: 8, padding: "6px 10px", background: hcMode ? "#0d2010" : "#f0fdf4", border: `1px solid ${hcMode ? "#166534" : "#86efac"}`, borderRadius: 4, display: "flex", alignItems: "center", gap: 6, fontSize: 11, color: hcMode ? "#4ade80" : "#15803d" }}>
+                    <ShieldCheck size={12} />
+                    <strong>ضمان المحرك:</strong> جميع حركات المخزون والمحاسبة تُخزَّن بالوحدة الأساسية ({baseUnitName}). وحدات القياس الأخرى للتسعير والعرض فقط.
                   </div>
                 </div>
               )}
