@@ -19,18 +19,15 @@ import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Label } from "@/components/ui/label";
-import { Separator } from "@/components/ui/separator";
 import { toast } from "sonner";
 import {
   Search, Plus, Minus, Trash2, ShoppingCart, CreditCard, Banknote,
   RotateCcw, Printer, X, CheckCircle, Percent, ShieldAlert, Keyboard,
   Package, Wrench, Gift, Warehouse, ArrowLeftRight,
   Clock, LogIn, LogOut, ArrowDownCircle, ArrowUpCircle, Vault, AlertTriangle,
-  Tag, History, ChevronDown
+  Tag, History, ChevronDown, BarChart3
 } from "lucide-react";
 import { Link } from "wouter";
 import { cn } from "@/lib/utils";
@@ -722,95 +719,104 @@ export default function POS() {
   // ─── JSX ──────────────────────────────────────────────────────────────────
 
   return (
-    <div className="h-screen flex flex-col bg-background" dir="rtl">
+    <div className="h-screen flex flex-col" dir="rtl" style={{ background: "#f0f4f8", overflow: "hidden" }}>
 
-      {/* ── Header ── */}
-      <div className="bg-primary text-primary-foreground px-4 py-2 flex items-center justify-between shrink-0 gap-2">
-        {/* Left: Title + Mode Badge */}
-        <div className="flex items-center gap-3 shrink-0">
-          <ShoppingCart className="w-5 h-5" />
-          <h1 className="font-bold text-lg">نقطة البيع</h1>
-          <ModeBadge mode={screenMode} cartCount={cart.length} />
+      {/* ══ §1 STICKY NAVY ACTION BAR ══════════════════════════════════════════ */}
+      <div style={{
+        background: "linear-gradient(135deg,#1e3a5f 0%,#0d2240 100%)",
+        borderBottom: "2px solid #0d2240",
+        height: 44, display: "flex", alignItems: "center", gap: 10,
+        padding: "0 12px", flexShrink: 0
+      }}>
+        {/* Breadcrumb */}
+        <a href="/" style={{ display: "flex", alignItems: "center", gap: 4, color: "#a8c4e0", fontSize: 12, textDecoration: "none", padding: "4px 6px", borderRadius: 3 }}>
+          ← الرئيسية
+        </a>
+        <div style={{ width: 1, height: 20, background: "#2d5a8e" }} />
+
+        {/* Title + Mode badge */}
+        <ShoppingCart size={15} color="#6b9bc8" />
+        <span style={{ color: "#e8f0fb", fontWeight: 700, fontSize: 13 }}>نقطة البيع</span>
+        <ModeBadge mode={screenMode} cartCount={cart.length} />
+
+        {/* Warehouse selector */}
+        <div style={{ width: 1, height: 20, background: "#2d5a8e" }} />
+        <Warehouse size={13} color="#6b9bc8" />
+        <Select value={warehouseId.toString()} onValueChange={v => setWarehouseId(parseInt(v))}>
+          <SelectTrigger style={{ width: 120, height: 28, background: "rgba(255,255,255,0.08)", border: "1px solid #2d5a8e", color: "#c8ddf0", fontSize: 12 }}>
+            <SelectValue placeholder="المستودع" />
+          </SelectTrigger>
+          <SelectContent>
+            {warehouses?.map((w: any) => (
+              <SelectItem key={w.id} value={w.id.toString()}>{w.name}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+
+        {/* Shift manager (compact in nav bar) */}
+        <div style={{ width: 1, height: 20, background: "#2d5a8e" }} />
+        <ShiftManager onShiftReady={(shiftId, terminalId) => { setActiveShiftId(shiftId); setActiveTerminalId(terminalId); }} />
+
+        <div style={{ flex: 1 }} />
+
+        {/* F-key hints */}
+        <div style={{ display: "flex", gap: 8, alignItems: "center", color: "#6b9bc8", fontSize: 11 }}>
+          {([["F2","بحث"],["F3","عميل"],["F6","دفع"],["F1","جديد"]] as [string,string][]).map(([k,l]) => (
+            <span key={k} style={{ display: "flex", alignItems: "center", gap: 3 }}>
+              <kbd style={{ background: "#162d4a", border: "1px solid #2d5a8e", borderRadius: 3, padding: "1px 5px", fontFamily: "monospace", fontSize: 10 }}>{k}</kbd>
+              <span>{l}</span>
+            </span>
+          ))}
         </div>
+        <div style={{ width: 1, height: 20, background: "#2d5a8e" }} />
 
-        {/* Center: Warehouse selector */}
-        <div className="flex items-center gap-2">
-          <Warehouse className="w-4 h-4 text-primary-foreground/70" />
-          <Select
-            value={warehouseId.toString()}
-            onValueChange={v => setWarehouseId(parseInt(v))}
-          >
-            <SelectTrigger className="w-36 bg-white/10 text-primary-foreground border-white/20 text-xs h-7">
-              <SelectValue placeholder="المستودع" />
-            </SelectTrigger>
-            <SelectContent>
-              {warehouses?.map((w: any) => (
-                <SelectItem key={w.id} value={w.id.toString()}>{w.name}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-
-        {/* Right: Shift + Actions */}
-        <div className="flex items-center gap-2 flex-wrap">
-          <ShiftManager onShiftReady={(shiftId, terminalId) => { setActiveShiftId(shiftId); setActiveTerminalId(terminalId); }} />
-
-          {/* New Sale button */}
-          <Button variant="ghost" size="sm" className="text-primary-foreground hover:bg-white/20 text-xs"
-            onClick={handleNewSale}>
-            <RotateCcw className="w-3.5 h-3.5 ml-1" />جديد (F1)
-          </Button>
-
-          {/* Shortcuts hint */}
-          <Badge variant="secondary" className="text-xs hidden lg:flex">
-            <Keyboard className="w-3 h-3 ml-1" />F2: صنف | F3: عميل | F6: دفع
-          </Badge>
-
-          <Link href="/pos-reports">
-            <Button variant="ghost" size="sm" className="text-primary-foreground hover:bg-primary-foreground/20 text-xs">
-              تقارير POS
-            </Button>
-          </Link>
-          <Button variant="ghost" size="sm" className="text-primary-foreground hover:bg-primary-foreground/20"
-            onClick={() => {
-              if (cart.length > 0) {
-                confirmDiscardChanges("الخروج من نقطة البيع", () => { window.location.href = "/"; });
-              } else {
-                window.location.href = "/";
-              }
-            }}>
-            <X className="w-4 h-4" />
-          </Button>
-        </div>
+        {/* Actions */}
+        <button onClick={handleNewSale}
+          style={{ display: "flex", alignItems: "center", gap: 5, color: "#a8c4e0", fontSize: 12, background: "none", border: "1px solid #2d5a8e", cursor: "pointer", padding: "5px 10px", borderRadius: 4 }}>
+          <RotateCcw size={12} />جديد
+        </button>
+        <a href="/pos-reports"
+          style={{ display: "flex", alignItems: "center", gap: 5, color: "#a8c4e0", fontSize: 12, textDecoration: "none", border: "1px solid #2d5a8e", padding: "5px 10px", borderRadius: 4 }}>
+          <BarChart3 size={12} />تقارير
+        </a>
+        <button
+          onClick={() => {
+            if (cart.length > 0) {
+              confirmDiscardChanges("الخروج", () => { window.location.href = "/"; });
+            } else { window.location.href = "/"; }
+          }}
+          style={{ width: 28, height: 28, display: "flex", alignItems: "center", justifyContent: "center", color: "#a8c4e0", background: "none", border: "none", cursor: "pointer" }}>
+          <X size={15} />
+        </button>
       </div>
 
-      {/* ── Body: Search Panel (right) + Cart (left) ── */}
-      <div className="flex flex-1 overflow-hidden">
+      {/* ══ BODY: 2-panel layout ════════════════════════════════════════════════ */}
+      <div style={{ flex: 1, display: "flex", overflow: "hidden" }}>
 
-        {/* Right: Product Search + Customer */}
-        <div className="w-80 lg:w-96 border-l flex flex-col bg-muted/20 shrink-0">
+        {/* ══ LEFT PANEL: Product Search + Results (35% width) ════════════════ */}
+        <div style={{ width: "38%", minWidth: 320, maxWidth: 480, display: "flex", flexDirection: "column", borderLeft: "2px solid #dde6f0", background: "#f8fafc", flexShrink: 0 }}>
 
-          {/* Item Search */}
-          <div className="p-3 border-b bg-background">
-            <div className="relative">
-              <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-              <Input
+          {/* ── Search bar ── */}
+          <div style={{ padding: "6px 10px", borderBottom: "1px solid #dde6f0", background: "#fff", flexShrink: 0 }}>
+            <div style={{ position: "relative" }}>
+              <Search size={14} color="#94a3b8" style={{ position: "absolute", right: 10, top: "50%", transform: "translateY(-50%)" }} />
+              <input
                 ref={searchRef}
                 placeholder="بحث بالاسم / SKU / باركود... (F2)"
                 value={searchInput}
                 onChange={e => setSearchInput(e.target.value)}
                 onKeyDown={handleSearchKeyDown}
-                className="pr-9"
                 autoFocus
+                style={{ width: "100%", height: 36, paddingRight: 34, paddingLeft: 10, fontSize: 13, border: "1.5px solid #b8cee4", borderRadius: 4, background: "#fff", boxSizing: "border-box", outline: "none" }}
               />
             </div>
             {debouncedSearch && productsLoading && (
-              <p className="text-xs text-muted-foreground mt-1 pr-1">جاري البحث...</p>
+              <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 3, paddingRight: 4 }}>جاري البحث...</div>
             )}
           </div>
 
-          {/* Customer SmartSearch */}
-          <div className="p-3 border-b bg-background">
+          {/* ── Customer search ── */}
+          <div style={{ padding: "5px 10px", borderBottom: "1px solid #dde6f0", background: "#fff", flexShrink: 0 }}>
             <SmartSearch
               mode="customers"
               inputRef={customerSearchRef}
@@ -819,7 +825,6 @@ export default function POS() {
                 setCustomerId(r.id);
                 setCustomerName(r.label);
                 setCustomerType(newType);
-                // Reprice all non-manual lines
                 setCart(prev => prev.map(item => {
                   if (item.isManualPrice) return item;
                   const { price: newPrice, source } = (() => {
@@ -839,152 +844,151 @@ export default function POS() {
               clearOnSelect={false}
             />
             {customerName && (
-              <div className="flex items-center justify-between mt-1">
-                <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                  <span className="font-medium text-foreground">{customerName}</span>
-                  <Badge variant="outline" className={cn("text-xs", customerType === 'wholesale' ? "text-blue-600 border-blue-300" : "text-green-600 border-green-300")}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: 4 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                  <span style={{ fontSize: 12, fontWeight: 700, color: "#1e293b" }}>{customerName}</span>
+                  <span style={{ fontSize: 10, padding: "1px 6px", borderRadius: 10, border: `1px solid ${customerType === 'wholesale' ? '#93c5fd' : '#86efac'}`, color: customerType === 'wholesale' ? '#2563eb' : '#16a34a' }}>
                     {customerType === 'wholesale' ? 'جملة' : 'تجزئة'}
-                  </Badge>
+                  </span>
                 </div>
-                <div className="flex items-center gap-1">
-                  {/* Last price toggle */}
-                  <button
-                    onClick={() => setShowLastPrice(v => !v)}
-                    className={cn("p-1 rounded text-xs flex items-center gap-0.5 transition-colors",
-                      showLastPrice ? "text-primary bg-primary/10" : "text-muted-foreground hover:text-foreground"
-                    )}
-                    title="عرض آخر سعر بيع لهذا العميل"
-                  >
-                    <History className="w-3 h-3" />
+                <div style={{ display: "flex", gap: 4 }}>
+                  <button onClick={() => setShowLastPrice(v => !v)} title="آخر سعر"
+                    style={{ width: 22, height: 22, display: "flex", alignItems: "center", justifyContent: "center", background: showLastPrice ? "#dbeafe" : "none", border: "none", cursor: "pointer", borderRadius: 3, color: showLastPrice ? "#2563eb" : "#94a3b8" }}>
+                    <History size={12} />
                   </button>
                   <button onClick={() => {
-                    setCustomerId(undefined);
-                    setCustomerName("");
-                    setCustomerType('retail');
-                    setShowLastPrice(false);
+                    setCustomerId(undefined); setCustomerName(""); setCustomerType('retail'); setShowLastPrice(false);
                     setCart(prev => prev.map(item => {
                       if (item.isManualPrice) return item;
                       const lineTotal = item.quantity * item.retailPrice * (1 - item.discount / 100);
                       return { ...item, unitPrice: item.retailPrice, priceSource: 'retail' as const, lineTotal, lineTax: lineTotal * (item.taxRate / 100) };
                     }));
-                  }} className="text-destructive p-1">
-                    <X className="w-3 h-3" />
+                  }} style={{ width: 22, height: 22, display: "flex", alignItems: "center", justifyContent: "center", background: "none", border: "none", cursor: "pointer", color: "#ef4444" }}>
+                    <X size={12} />
                   </button>
                 </div>
               </div>
             )}
           </div>
 
-          {/* Product Results */}
-          <div className="flex-1 overflow-y-auto p-2">
+          {/* ── Product results ── */}
+          <div style={{ flex: 1, overflowY: "auto" }}>
             {debouncedSearch.length === 0 ? (
-              <div className="text-center text-muted-foreground py-12">
-                <Search className="w-10 h-10 mx-auto mb-2 opacity-30" />
-                <p className="text-sm">ابحث عن صنف أو امسح الباركود</p>
-                <p className="text-xs mt-1 opacity-60">يدعم: مخزون، خدمات، باقات</p>
-                <p className="text-xs mt-0.5 opacity-40">بحث متعدد: "كول" "بيبسي" → نتائج مشتركة</p>
+              <div style={{ textAlign: "center", padding: "40px 20px", color: "#94a3b8" }}>
+                <Search size={32} color="#cbd5e1" style={{ display: "block", margin: "0 auto 10px" }} />
+                <div style={{ fontSize: 13 }}>ابحث عن صنف أو امسح الباركود</div>
+                <div style={{ fontSize: 11, marginTop: 6, color: "#b0bec5" }}>يدعم: مخزون · خدمات · باقات</div>
               </div>
             ) : productsLoading ? (
-              <div className="space-y-2">
-                {[...Array(4)].map((_, i) => <div key={i} className="h-16 bg-muted rounded-lg animate-pulse" />)}
+              <div style={{ padding: 12, display: "flex", flexDirection: "column", gap: 6 }}>
+                {[...Array(5)].map((_, i) => <div key={i} style={{ height: 48, background: "#e2e8f0", borderRadius: 4, animation: "pulse 1.5s infinite" }} />)}
               </div>
-            ) : products?.items?.length === 0 ? (
-              <div className="text-center text-muted-foreground py-8">
-                <p className="text-sm">لا توجد نتائج لـ "{debouncedSearch}"</p>
+            ) : !products?.items?.length ? (
+              <div style={{ textAlign: "center", padding: "24px", color: "#94a3b8", fontSize: 13 }}>
+                لا توجد نتائج لـ "{debouncedSearch}"
               </div>
             ) : (
-              <div className="space-y-1.5">
-                {(products?.items ?? []).map((product: any) => {
-                  const itemType = product.item_type || product.itemType || "stock";
-                  const displayPrice = customerType === 'wholesale' && product.wholesalePrice
-                    ? Number(product.wholesalePrice)
-                    : Number(product.retailPrice);
-                  return (
-                    <button
-                      key={product.id}
-                      onClick={() => addToCart(product)}
-                      className="w-full text-right p-3 rounded-lg bg-background hover:bg-primary/5 border hover:border-primary/30 transition-all active:scale-[0.98]"
-                    >
-                      <div className="flex items-center justify-between">
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-1.5">
+              <table style={{ width: "100%", borderCollapse: "collapse" }}>
+                <tbody>
+                  {(products?.items ?? []).map((product: any) => {
+                    const itemType = product.item_type || product.itemType || "stock";
+                    const displayPrice = customerType === 'wholesale' && product.wholesalePrice
+                      ? Number(product.wholesalePrice) : Number(product.retailPrice);
+                    return (
+                      <tr key={product.id}
+                        onClick={() => addToCart(product)}
+                        style={{ cursor: "pointer", borderBottom: "1px solid #e9eef5" }}
+                        onMouseEnter={e => (e.currentTarget.style.background = "#eef2ff")}
+                        onMouseLeave={e => (e.currentTarget.style.background = "transparent")}>
+                        <td style={{ padding: "7px 10px" }}>
+                          <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                             {itemTypeBadge(itemType)}
-                            <p className="font-medium text-sm truncate">{product.nameAr}</p>
+                            <div style={{ flex: 1, minWidth: 0 }}>
+                              <div style={{ fontSize: 13, fontWeight: 600, color: "#1e293b", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{product.nameAr}</div>
+                              <div style={{ fontSize: 11, color: "#94a3b8" }}>
+                                {product.code}
+                                {product.barcode && ` · ${product.barcode}`}
+                                {product.unitName && ` · ${product.unitName}`}
+                              </div>
+                            </div>
+                            <div style={{ textAlign: "left", flexShrink: 0 }}>
+                              <div style={{ fontSize: 13, fontWeight: 700, color: "#1e3a5f" }}>{formatCurrency(displayPrice)}</div>
+                              {customerType === 'wholesale' && product.wholesalePrice && (
+                                <div style={{ fontSize: 10, color: "#3b82f6" }}>جملة</div>
+                              )}
+                            </div>
                           </div>
-                          <p className="text-xs text-muted-foreground">
-                            {product.code}
-                            {product.barcode && ` · ${product.barcode}`}
-                            {product.unitName && ` · ${product.unitName}`}
-                          </p>
-                        </div>
-                        <div className="text-left shrink-0 mr-2">
-                          <p className="font-bold text-primary text-sm">{formatCurrency(displayPrice)}</p>
-                          {customerType === 'wholesale' && product.wholesalePrice && (
-                            <p className="text-xs text-blue-500">جملة</p>
-                          )}
-                        </div>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
             )}
           </div>
         </div>
 
-        {/* Left: Cart */}
-        <div className="flex-1 flex flex-col overflow-hidden">
+        {/* ══ RIGHT PANEL: Cart + Totals ══════════════════════════════════════ */}
+        <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden" }}>
 
-          {/* Cart Items */}
-          <div className="flex-1 overflow-y-auto p-3">
+          {/* ── Cart table ── */}
+          <div style={{ flex: 1, overflowY: "auto", background: "#fff" }}>
             {cart.length === 0 ? (
-              <div className="h-full flex items-center justify-center text-muted-foreground">
-                <div className="text-center">
-                  <ShoppingCart className="w-16 h-16 mx-auto mb-3 opacity-20" />
-                  <p className="text-lg font-medium">السلة فارغة</p>
-                  <p className="text-sm mt-1">ابحث عن صنف أو امسح الباركود لإضافته</p>
-                </div>
+              <div style={{ height: "100%", display: "flex", alignItems: "center", justifyContent: "center", flexDirection: "column", color: "#94a3b8" }}>
+                <ShoppingCart size={48} color="#e2e8f0" style={{ marginBottom: 12 }} />
+                <div style={{ fontSize: 16, fontWeight: 600 }}>السلة فارغة</div>
+                <div style={{ fontSize: 12, marginTop: 6 }}>ابحث عن صنف وانقر عليه لإضافته</div>
               </div>
             ) : (
-              <div className="space-y-2">
-                {cart.map((item, idx) => (
-                  <div key={item.productId} className={cn(
-                    "bg-background border rounded-lg p-3 transition-colors",
-                    item.unitPrice < item.costPrice && item.itemType === "stock" && "border-red-300 bg-red-50 dark:bg-red-950/20"
-                  )}>
-                    <div className="flex items-start gap-3">
-                      {/* Row number */}
-                      <span className="text-xs text-muted-foreground w-5 shrink-0 pt-0.5 font-mono">{idx + 1}</span>
-
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-1.5">
-                          {itemTypeBadge(item.itemType)}
-                          <p className="font-medium text-sm">{item.nameAr}</p>
-                          {item.itemType === "bundle" && (
-                            <Badge variant="outline" className="text-xs text-purple-600 border-purple-300">باقة</Badge>
-                          )}
-                          {item.itemType === "service" && (
-                            <Badge variant="outline" className="text-xs text-blue-600 border-blue-300">خدمة</Badge>
-                          )}
-                        </div>
-                        <p className="text-xs text-muted-foreground">{item.code}</p>
-                        {item.unitPrice < item.costPrice && item.itemType === "stock" && (
-                          <p className="text-xs text-red-600 mt-0.5">⚠ البيع أقل من التكلفة</p>
-                        )}
-
-                        {/* Last price hint */}
-                        {showLastPrice && item.lastSoldPrice !== null && item.lastSoldPrice !== undefined && (
-                          <p className="text-xs text-blue-500 mt-0.5 flex items-center gap-1">
-                            <History className="w-3 h-3" />
-                            آخر سعر: {formatCurrency(item.lastSoldPrice)}
-                          </p>
-                        )}
-
-                        <div className="flex items-center gap-2 mt-2 flex-wrap">
-                          {/* Qty controls */}
-                          <div className="flex items-center gap-1 bg-muted rounded-lg">
-                            <button onClick={() => updateQty(item.productId, -1)} className="w-7 h-7 flex items-center justify-center hover:bg-background rounded-lg transition-colors">
-                              <Minus className="w-3 h-3" />
+              <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
+                <thead style={{ position: "sticky", top: 0, zIndex: 5 }}>
+                  <tr style={{ background: "#1e3a5f", color: "#e2e8f0" }}>
+                    <th style={{ padding: "7px 8px", textAlign: "center", fontSize: 11, width: 30 }}>#</th>
+                    <th style={{ padding: "7px 10px", textAlign: "right", fontSize: 11 }}>الصنف</th>
+                    <th style={{ padding: "7px 6px", textAlign: "center", fontSize: 11, width: 110 }}>الكمية</th>
+                    <th style={{ padding: "7px 6px", textAlign: "center", fontSize: 11, width: 100 }}>السعر</th>
+                    <th style={{ padding: "7px 6px", textAlign: "center", fontSize: 11, width: 70 }}>خصم%</th>
+                    <th style={{ padding: "7px 8px", textAlign: "center", fontSize: 11, width: 100 }}>الإجمالي</th>
+                    <th style={{ padding: "7px 4px", width: 30 }} />
+                  </tr>
+                </thead>
+                <tbody>
+                  {cart.map((item, idx) => {
+                    const isBelowCost = item.unitPrice < item.costPrice && item.itemType === "stock";
+                    return (
+                      <tr key={item.productId}
+                        style={{
+                          background: isBelowCost ? "#fff5f5" : (idx % 2 === 0 ? "#fff" : "#fafbfc"),
+                          borderBottom: "1px solid #e9eef5",
+                          borderRight: isBelowCost ? "3px solid #ef4444" : "3px solid transparent"
+                        }}>
+                        <td style={{ padding: "5px 4px", textAlign: "center", fontSize: 11, color: "#94a3b8" }}>{idx + 1}</td>
+                        <td style={{ padding: "5px 10px" }}>
+                          <div style={{ display: "flex", alignItems: "center", gap: 5 }}>
+                            {itemTypeBadge(item.itemType)}
+                            <div>
+                              <div style={{ fontSize: 13, fontWeight: 600, color: "#1e293b" }}>{item.nameAr}</div>
+                              <div style={{ fontSize: 10, color: "#94a3b8", display: "flex", gap: 6 }}>
+                                <span>{item.code}</span>
+                                {item.unitName && <span>· {item.unitName}</span>}
+                                {item.priceSource === 'wholesale' && <span style={{ color: "#3b82f6" }}>جملة</span>}
+                                {item.priceSource === 'manual' && <span style={{ color: "#f59e0b" }}>يدوي</span>}
+                              </div>
+                              {isBelowCost && <div style={{ fontSize: 10, color: "#ef4444" }}>⚠ أقل من التكلفة</div>}
+                              {showLastPrice && item.lastSoldPrice != null && (
+                                <div style={{ fontSize: 10, color: "#3b82f6", display: "flex", alignItems: "center", gap: 3 }}>
+                                  <History size={10} />آخر سعر: {formatCurrency(item.lastSoldPrice)}
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        </td>
+                        {/* Qty */}
+                        <td style={{ padding: "4px 4px" }}>
+                          <div style={{ display: "flex", alignItems: "center", gap: 2, justifyContent: "center" }}>
+                            <button onClick={() => updateQty(item.productId, -1)}
+                              style={{ width: 22, height: 26, display: "flex", alignItems: "center", justifyContent: "center", background: "#f1f5f9", border: "1px solid #e2e8f0", borderRadius: 3, cursor: "pointer" }}>
+                              <Minus size={11} />
                             </button>
                             <Input
                               type="number"
@@ -998,18 +1002,18 @@ export default function POS() {
                                   return { ...i, quantity: newQty, lineTotal, lineTax: lineTotal * (i.taxRate / 100) };
                                 }));
                               }}
-                              className="w-14 h-7 text-xs text-center p-1 bg-transparent border-0"
-                              min={0.001}
-                              step={1}
+                              className="h-7 text-xs text-center p-1"
+                              style={{ width: 48 }}
+                              min={0.001} step={1}
                             />
-                            <button onClick={() => updateQty(item.productId, 1)} className="w-7 h-7 flex items-center justify-center hover:bg-background rounded-lg transition-colors">
-                              <Plus className="w-3 h-3" />
+                            <button onClick={() => updateQty(item.productId, 1)}
+                              style={{ width: 22, height: 26, display: "flex", alignItems: "center", justifyContent: "center", background: "#f1f5f9", border: "1px solid #e2e8f0", borderRadius: 3, cursor: "pointer" }}>
+                              <Plus size={11} />
                             </button>
                           </div>
-
-                          <span className="text-sm text-muted-foreground">×</span>
-
-                          {/* Unit price */}
+                        </td>
+                        {/* Price */}
+                        <td style={{ padding: "4px 4px" }}>
                           <Input
                             type="number"
                             value={item.unitPrice}
@@ -1022,64 +1026,47 @@ export default function POS() {
                                 return { ...i, unitPrice: newPrice, isManualPrice: true, priceSource: 'manual' as const, lineTotal, lineTax: lineTotal * (i.taxRate / 100) };
                               }));
                             }}
-                            className="w-20 h-7 text-xs text-center p-1"
-                            min={0}
-                            step={0.01}
+                            className="h-7 text-xs text-center"
+                            style={{ width: "100%" }}
+                            min={0} step={0.01}
                           />
-
-                          {/* Unit name (Multi-UOM) */}
-                          {item.unitName && (
-                            <Badge variant="outline" className="text-xs text-muted-foreground">
-                              {item.unitName}
-                            </Badge>
-                          )}
-
-                          {/* Price source badge */}
-                          {item.priceSource === 'wholesale' && (
-                            <Badge variant="secondary" className="text-xs bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300">جملة</Badge>
-                          )}
-                          {item.priceSource === 'manual' && (
-                            <Badge variant="outline" className="text-xs text-orange-600 border-orange-300">يدوي</Badge>
-                          )}
-                          {item.priceSource === 'auto_calc' && (
-                            <Badge variant="outline" className="text-xs text-yellow-600 border-yellow-300">تلقائي</Badge>
-                          )}
-                          {item.taxRate > 0 && (
-                            <Badge variant="outline" className="text-xs">+{item.taxRate}%</Badge>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* Line total + discount + delete */}
-                      <div className="text-left shrink-0">
-                        <p className="font-bold text-sm">{formatCurrency(item.lineTotal + item.lineTax)}</p>
-                        <div className="flex items-center gap-1 mt-1">
-                          <Percent className="w-3 h-3 text-muted-foreground" />
+                        </td>
+                        {/* Discount */}
+                        <td style={{ padding: "4px 4px" }}>
                           <Input
                             type="number"
                             value={item.discount}
                             onChange={e => updateDiscount(item.productId, Number(e.target.value))}
-                            className="w-14 h-6 text-xs text-center p-1"
-                            min={0}
-                            max={100}
+                            className="h-7 text-xs text-center"
+                            style={{ width: "100%" }}
+                            min={0} max={100}
                           />
-                          <button onClick={() => removeFromCart(item.productId)} className="text-destructive hover:text-destructive/80 p-1">
-                            <Trash2 className="w-3.5 h-3.5" />
+                        </td>
+                        {/* Line total */}
+                        <td style={{ padding: "5px 8px", textAlign: "center", fontFamily: "monospace", fontSize: 13, fontWeight: 700, color: "#1e3a5f" }}>
+                          {formatCurrency(item.lineTotal + item.lineTax)}
+                        </td>
+                        {/* Delete */}
+                        <td style={{ padding: "4px 3px", textAlign: "center" }}>
+                          <button onClick={() => removeFromCart(item.productId)}
+                            style={{ width: 22, height: 22, display: "flex", alignItems: "center", justifyContent: "center", background: "none", border: "none", cursor: "pointer", color: "#ef4444" }}>
+                            <Trash2 size={13} />
                           </button>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
             )}
           </div>
 
-          {/* ── Totals & Checkout Bar ── */}
-          <div className="border-t bg-background p-4 space-y-3 shrink-0">
-            {/* Global Discount */}
-            <div className="flex items-center gap-3">
-              <Label className="text-sm shrink-0">خصم إجمالي %</Label>
+          {/* ══ STICKY TOTALS + PAYMENT ZONE ═══════════════════════════════════ */}
+          <div style={{ background: "#f8fafc", borderTop: "2px solid #dde6f0", flexShrink: 0 }}>
+
+            {/* Global discount row */}
+            <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "5px 12px", borderBottom: "1px solid #e9eef5" }}>
+              <span style={{ fontSize: 12, color: "#64748b", whiteSpace: "nowrap" }}>خصم إجمالي %</span>
               <Input
                 type="number"
                 value={globalDiscount}
@@ -1088,183 +1075,148 @@ export default function POS() {
                   const maxFree = posSettings?.maxDiscountWithoutPin ?? 10;
                   if (val > maxFree) {
                     setPendingDiscountValue(val);
-                    requirePin("discount_override", () => {
-                      setGlobalDiscount(val);
-                      setPendingDiscountValue(null);
-                    });
-                  } else {
-                    setGlobalDiscount(val);
-                  }
+                    requirePin("discount_override", () => { setGlobalDiscount(val); setPendingDiscountValue(null); });
+                  } else { setGlobalDiscount(val); }
                 }}
-                className="w-24 h-8 text-center"
-                min={0}
-                max={100}
+                className="h-7 text-sm text-center"
+                style={{ width: 70 }}
+                min={0} max={100}
               />
               {(posSettings?.maxDiscountWithoutPin ?? 10) < 100 && (
-                <span className="text-xs text-muted-foreground">
-                  (PIN مطلوب &gt; {posSettings?.maxDiscountWithoutPin ?? 10}%)
-                </span>
+                <span style={{ fontSize: 10, color: "#94a3b8" }}>PIN &gt; {posSettings?.maxDiscountWithoutPin ?? 10}%</span>
               )}
             </div>
 
-            <Separator />
-
-            {/* Summary */}
-            <div className="space-y-1.5 text-sm">
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">المجموع قبل الضريبة</span>
-                <span className="font-medium">{formatCurrency(subtotal)}</span>
+            {/* Totals row */}
+            <div style={{ display: "flex", alignItems: "stretch", borderBottom: "1px solid #dde6f0" }}>
+              <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "6px 10px", borderLeft: "1px solid #e9eef5" }}>
+                <span style={{ fontSize: 10, fontWeight: 600, color: "#64748b" }}>المجموع</span>
+                <span style={{ fontSize: 13, fontFamily: "monospace", color: "#1e293b" }}>{formatCurrency(subtotal)}</span>
               </div>
               {discountAmount > 0 && (
-                <div className="flex justify-between text-orange-600">
-                  <span>الخصم ({globalDiscount}%)</span>
-                  <span>- {formatCurrency(discountAmount)}</span>
+                <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "6px 10px", borderLeft: "1px solid #e9eef5" }}>
+                  <span style={{ fontSize: 10, fontWeight: 600, color: "#f59e0b" }}>خصم {globalDiscount}%</span>
+                  <span style={{ fontSize: 13, fontFamily: "monospace", color: "#f59e0b" }}>- {formatCurrency(discountAmount)}</span>
                 </div>
               )}
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">ضريبة القيمة المضافة (15%)</span>
-                <span className="font-medium">{formatCurrency(totalTax)}</span>
+              <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "6px 10px", borderLeft: "1px solid #e9eef5" }}>
+                <span style={{ fontSize: 10, fontWeight: 600, color: "#64748b" }}>ضريبة 15%</span>
+                <span style={{ fontSize: 13, fontFamily: "monospace", color: "#3b82f6" }}>{formatCurrency(totalTax)}</span>
               </div>
-              <Separator />
-              <div className="flex justify-between text-lg font-bold">
-                <span>الإجمالي</span>
-                <span className="text-primary">{formatCurrency(grandTotal)} ريال</span>
+              <div style={{ minWidth: 160, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "6px 16px", background: "#eef2ff" }}>
+                <span style={{ fontSize: 11, fontWeight: 700, color: "#1e3a5f" }}>الإجمالي</span>
+                <span style={{ fontSize: 22, fontWeight: 800, fontFamily: "monospace", color: "#1e3a5f" }}>
+                  {formatCurrency(grandTotal)}<span style={{ fontSize: 11, fontWeight: 400, color: "#64748b", marginRight: 3 }}>ر.س</span>
+                </span>
               </div>
             </div>
 
-            {/* Checkout Button */}
-            <Button
-              className="w-full h-12 text-base font-bold"
-              onClick={handleCheckout}
-              disabled={cart.length === 0 || createSaleMutation.isPending}
-            >
-              <CreditCard className="w-5 h-5 ml-2" />
-              إتمام البيع (F6)
-            </Button>
+            {/* Checkout button */}
+            <div style={{ padding: "8px 12px" }}>
+              <button
+                onClick={handleCheckout}
+                disabled={cart.length === 0 || createSaleMutation.isPending}
+                style={{
+                  width: "100%", height: 44, fontSize: 15, fontWeight: 700,
+                  background: cart.length === 0 ? "#e2e8f0" : "#16a34a",
+                  color: cart.length === 0 ? "#94a3b8" : "#fff",
+                  border: "none", borderRadius: 6, cursor: cart.length === 0 ? "default" : "pointer",
+                  display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
+                  opacity: createSaleMutation.isPending ? 0.7 : 1
+                }}>
+                <CreditCard size={16} />
+                {createSaleMutation.isPending ? "جاري الحفظ..." : `إتمام البيع F6 (${cart.length} صنف)`}
+              </button>
+            </div>
           </div>
         </div>
       </div>
 
-      {/* ── Dirty Protection Dialog ── */}
+      {/* ══ DIALOGS (unchanged logic, preserved exactly) ════════════════════════ */}
+
+      {/* Dirty Protection Dialog */}
       <Dialog open={showDirtyDialog} onOpenChange={setShowDirtyDialog}>
         <DialogContent dir="rtl" className="max-w-sm">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-orange-600">
-              <AlertTriangle className="w-5 h-5" />
-              {dirtyDialogTitle}
+              <AlertTriangle className="w-5 h-5" />{dirtyDialogTitle}
             </DialogTitle>
           </DialogHeader>
           <p className="text-sm text-muted-foreground">
             السلة تحتوي على <strong>{cart.length} صنف</strong> بإجمالي <strong>{formatCurrency(grandTotal)} ريال</strong>. هل تريد تجاهل التغييرات والمتابعة؟
           </p>
           <DialogFooter className="gap-2">
-            <Button variant="outline" onClick={() => setShowDirtyDialog(false)}>
-              البقاء في الشاشة
-            </Button>
-            <Button variant="destructive" onClick={() => {
-              setShowDirtyDialog(false);
-              dirtyConfirmCallback?.();
-            }}>
+            <Button variant="outline" onClick={() => setShowDirtyDialog(false)}>البقاء في الشاشة</Button>
+            <Button variant="destructive" onClick={() => { setShowDirtyDialog(false); dirtyConfirmCallback?.(); }}>
               تجاهل السلة والمتابعة
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
-      {/* ── Payment Dialog ── */}
+      {/* Payment Dialog */}
       <Dialog open={showPayment} onOpenChange={setShowPayment}>
         <DialogContent dir="rtl" className="max-w-md">
-          <DialogHeader>
-            <DialogTitle>إتمام عملية البيع</DialogTitle>
-          </DialogHeader>
+          <DialogHeader><DialogTitle>إتمام عملية البيع</DialogTitle></DialogHeader>
           <div className="space-y-4">
-            <div className="bg-primary/5 rounded-xl p-4 text-center">
-              <p className="text-muted-foreground text-sm">الإجمالي المستحق</p>
-              <p className="text-3xl font-bold text-primary mt-1">{formatCurrency(grandTotal)}</p>
-              <p className="text-muted-foreground text-sm">ريال سعودي</p>
+            <div style={{ background: "#eef2ff", borderRadius: 8, padding: "14px 16px", textAlign: "center" }}>
+              <p style={{ fontSize: 12, color: "#64748b" }}>الإجمالي المستحق</p>
+              <p style={{ fontSize: 32, fontWeight: 800, color: "#1e3a5f", fontFamily: "monospace" }}>{formatCurrency(grandTotal)}</p>
+              <p style={{ fontSize: 11, color: "#94a3b8" }}>ريال سعودي</p>
             </div>
 
             {/* Payment Method */}
             <div className="space-y-2">
-              <Label>طريقة الدفع</Label>
+              <Label className="text-sm">طريقة الدفع</Label>
               <div className="grid grid-cols-3 gap-2">
-                {[
+                {([
                   { value: "cash", label: "نقدي", icon: Banknote },
                   { value: "card", label: "بطاقة", icon: CreditCard },
                   { value: "bank", label: "تحويل", icon: ArrowLeftRight },
                   { value: "cheque", label: "شيك", icon: CreditCard },
                   { value: "credit", label: "آجل", icon: CreditCard },
                   { value: "mixed", label: "مختلط", icon: ArrowLeftRight },
-                ].map(m => (
-                  <button
-                    key={m.value}
-                    onClick={() => setPaymentMethod(m.value as any)}
-                    className={cn(
-                      "flex items-center gap-2 p-2.5 rounded-lg border text-sm font-medium transition-all",
-                      paymentMethod === m.value
-                        ? "bg-primary text-primary-foreground border-primary"
-                        : "hover:bg-muted"
-                    )}
-                  >
-                    <m.icon className="w-4 h-4" />
-                    {m.label}
+                ] as const).map(m => (
+                  <button key={m.value} onClick={() => setPaymentMethod(m.value as any)}
+                    style={{ display: "flex", alignItems: "center", gap: 6, padding: "8px 10px", borderRadius: 6, border: `1.5px solid ${paymentMethod === m.value ? "#1e3a5f" : "#e2e8f0"}`, background: paymentMethod === m.value ? "#1e3a5f" : "#fff", color: paymentMethod === m.value ? "#fff" : "#475569", fontSize: 13, fontWeight: 600, cursor: "pointer" }}>
+                    <m.icon size={14} />{m.label}
                   </button>
                 ))}
               </div>
             </div>
 
-            {/* Cash */}
             {paymentMethod === "cash" && (
               <div className="space-y-2">
                 <Label>المبلغ المدفوع</Label>
-                <Input
-                  type="number"
-                  value={paidAmount}
-                  onChange={e => setPaidAmount(Number(e.target.value))}
-                  className="text-center text-lg font-bold h-12"
-                  step="0.01"
-                />
+                <Input type="number" value={paidAmount} onChange={e => setPaidAmount(Number(e.target.value))}
+                  className="text-center text-lg font-bold h-12" step="0.01" />
                 {change > 0 && (
-                  <div className="bg-green-50 border border-green-200 rounded-lg p-3 text-center">
-                    <p className="text-green-800 font-bold text-lg">الباقي: {formatCurrency(change)} ريال</p>
+                  <div style={{ background: "#dcfce7", border: "1px solid #86efac", borderRadius: 6, padding: "10px 14px", textAlign: "center" }}>
+                    <p style={{ color: "#15803d", fontWeight: 700, fontSize: 16 }}>الباقي: {formatCurrency(change)} ريال</p>
                   </div>
                 )}
                 {change < 0 && (
-                  <div className="bg-red-50 border border-red-200 rounded-lg p-3 text-center">
-                    <p className="text-red-700 font-bold">ناقص: {formatCurrency(Math.abs(change))} ريال</p>
+                  <div style={{ background: "#fef2f2", border: "1px solid #fca5a5", borderRadius: 6, padding: "10px 14px", textAlign: "center" }}>
+                    <p style={{ color: "#b91c1c", fontWeight: 700 }}>ناقص: {formatCurrency(Math.abs(change))} ريال</p>
                   </div>
                 )}
               </div>
             )}
 
-            {/* Mixed */}
             {paymentMethod === "mixed" && (
               <div className="space-y-2">
                 <Label>توزيع المدفوعات</Label>
                 <div className="grid grid-cols-2 gap-2">
-                  {[
-                    { key: "cash", label: "نقدي" },
-                    { key: "card", label: "بطاقة" },
-                    { key: "transfer", label: "تحويل" },
-                    { key: "cheque", label: "شيك" },
-                  ].map(({ key, label }) => (
+                  {([{key:"cash",label:"نقدي"},{key:"card",label:"بطاقة"},{key:"transfer",label:"تحويل"},{key:"cheque",label:"شيك"}]).map(({key,label}) => (
                     <div key={key} className="space-y-1">
                       <Label className="text-xs">{label}</Label>
-                      <Input
-                        type="number"
-                        min={0}
-                        step="0.01"
-                        value={(multiPayment as any)[key]}
+                      <Input type="number" min={0} step="0.01" value={(multiPayment as any)[key]}
                         onChange={e => setMultiPayment(prev => ({ ...prev, [key]: Number(e.target.value) }))}
-                        className="h-8 text-center text-sm"
-                      />
+                        className="h-8 text-center text-sm" />
                     </div>
                   ))}
                 </div>
-                <div className={cn(
-                  "text-sm font-medium text-center p-2 rounded",
-                  multiPaymentTotal >= grandTotal - 0.01 ? "bg-green-50 text-green-700" : "bg-orange-50 text-orange-700"
-                )}>
+                <div style={{ textAlign: "center", padding: "6px 10px", borderRadius: 4, fontSize: 13, fontWeight: 600, background: multiPaymentTotal >= grandTotal - 0.01 ? "#dcfce7" : "#fff7ed", color: multiPaymentTotal >= grandTotal - 0.01 ? "#15803d" : "#b45309" }}>
                   المجموع: {formatCurrency(multiPaymentTotal)} / {formatCurrency(grandTotal)}
                 </div>
               </div>
@@ -1279,13 +1231,12 @@ export default function POS() {
         </DialogContent>
       </Dialog>
 
-      {/* ── PIN Dialog ── */}
+      {/* PIN Dialog */}
       <Dialog open={showPinDialog} onOpenChange={open => { if (!open) { setShowPinDialog(false); setPendingDiscountValue(null); } }}>
         <DialogContent dir="rtl" className="max-w-xs">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <ShieldAlert className="w-5 h-5 text-orange-500" />
-              مطلوب صلاحية المشرف
+              <ShieldAlert className="w-5 h-5 text-orange-500" />مطلوب صلاحية المشرف
             </DialogTitle>
           </DialogHeader>
           <div className="space-y-4 py-2">
@@ -1294,16 +1245,10 @@ export default function POS() {
               {pinReason === "below_cost_sale" && "البيع أقل من سعر التكلفة — يتطلب موافقة المشرف"}
               {pinReason === "credit_override" && "تجاوز حد الائتمان — يتطلب موافقة المشرف"}
             </p>
-            <Input
-              type="password"
-              placeholder="أدخل كلمة سر المشرف"
-              value={pinValue}
+            <Input type="password" placeholder="أدخل كلمة سر المشرف" value={pinValue}
               onChange={e => setPinValue(e.target.value)}
               onKeyDown={e => e.key === "Enter" && handlePinSubmit()}
-              className="text-center text-xl tracking-widest"
-              maxLength={8}
-              autoFocus
-            />
+              className="text-center text-xl tracking-widest" maxLength={8} autoFocus />
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => { setShowPinDialog(false); setPendingDiscountValue(null); }}>إلغاء</Button>
@@ -1314,7 +1259,7 @@ export default function POS() {
         </DialogContent>
       </Dialog>
 
-      {/* ── Success Dialog ── */}
+      {/* Success Dialog */}
       <Dialog open={showSuccess} onOpenChange={setShowSuccess}>
         <DialogContent dir="rtl" className="max-w-sm">
           <div className="text-center py-4">
@@ -1323,25 +1268,17 @@ export default function POS() {
             <p className="text-muted-foreground text-sm mb-2">رقم الفاتورة: {lastInvoice?.invoiceNumber}</p>
             {lastInvoice && (
               <ReceiptPrint
-                invoice={lastInvoice}
-                cart={cart}
-                subtotal={subtotal}
-                totalTax={totalTax}
-                grandTotal={grandTotal}
-                change={change}
-                paymentMethod={paymentMethod}
-                multiPayment={multiPayment}
-                customerName={customerName}
+                invoice={lastInvoice} cart={cart} subtotal={subtotal} totalTax={totalTax}
+                grandTotal={grandTotal} change={change} paymentMethod={paymentMethod}
+                multiPayment={multiPayment} customerName={customerName}
               />
             )}
             <div className="flex gap-3 justify-center mt-4">
               <Button variant="outline" onClick={() => { setShowSuccess(false); handleNewSale(); }}>
-                <RotateCcw className="w-4 h-4 ml-2" />
-                بيع جديد
+                <RotateCcw className="w-4 h-4 ml-2" />بيع جديد
               </Button>
               <Button onClick={() => window.print()}>
-                <Printer className="w-4 h-4 ml-2" />
-                طباعة الإيصال
+                <Printer className="w-4 h-4 ml-2" />طباعة الإيصال
               </Button>
             </div>
           </div>
